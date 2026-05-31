@@ -6,3 +6,4 @@ python evaluate.py --config configs\ucsd_ped2.yaml
 
 python visualize.py --config configs\ucsd_ped2.yaml --top-frames 30 --alerts
 python explain.py --config configs\ucsd_ped2.yaml --output-dir outputs\analysis\ucsd_ped2
+
