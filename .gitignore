@@ -10,8 +10,13 @@
 # External reference papers kept outside project docs
 /*.pdf
 
-# Generated report builds kept outside the runtime pipeline
-/latex/
+# LaTeX build byproducts
+/latex/*.aux
+/latex/*.fdb_latexmk
+/latex/*.fls
+/latex/*.log
+/latex/*.out
+/latex/*.toc
 
 # Python runtime/cache files
 __pycache__/
