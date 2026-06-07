@@ -1,14 +1,18 @@
 # Local datasets and downloaded archives
-/New folder/
-/dataset/
+/data-zip/
 /src/dataset/
 
 # Generated preprocessing outputs
 /outputs/
 /src/outputs/
+/src/doc/
 
 # External reference papers kept outside project docs
 /*.pdf
+
+repomix-output.xml
+/cluster-and-rule_mining/
+/.agents/
 
 # LaTeX build byproducts
 /latex/*.aux
