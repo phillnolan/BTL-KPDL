@@ -22,8 +22,6 @@ def add_common_args(parser: argparse.ArgumentParser) -> None:
     )
     parser.add_argument("--output-root", default=None, help="Override output root, for example outputs/preprocessed.")
     parser.add_argument("--split", choices=["train", "test"], default=None, help="Process only one split.")
-    parser.add_argument("--limit-videos", type=int, default=None, help="Limit videos/sequences per split for smoke tests.")
-    parser.add_argument("--limit-frames", type=int, default=None, help="Limit frames per video/sequence for smoke tests.")
     parser.add_argument(
         "--progress-every",
         type=int,
@@ -38,8 +36,6 @@ def run_dataset(args: argparse.Namespace, config_path: Path) -> int:
         project_root=Path(args.project_root),
         output_root=args.output_root,
         split=args.split,
-        limit_videos=args.limit_videos,
-        limit_frames=args.limit_frames,
         progress_every=args.progress_every,
     )
     print(json.dumps(_summary(stats), indent=2, ensure_ascii=False))

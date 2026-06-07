@@ -26,7 +26,6 @@ def train_rule_model(
     config: AnomalyConfig,
     model_dir: str | Path,
     output_path: str | Path | None = None,
-    limit_rows: int | None = None,
     write_transactions: bool = False,
 ) -> dict[str, Any]:
     model_path = Path(model_dir)
@@ -47,7 +46,7 @@ def train_rule_model(
     models = joblib.load(model_path / "cell_models.joblib")
     scalers = joblib.load(model_path / "cell_scalers.joblib")
 
-    token_bins = fit_token_bins(config.train_feature_path, expected_split="train", limit_rows=limit_rows)
+    token_bins = fit_token_bins(config.train_feature_path, expected_split="train")
     itemset_counter: Counter[tuple[str, ...]] = Counter()
     token_counter: Counter[str] = Counter()
     rows_read = 0
@@ -66,8 +65,6 @@ def train_rule_model(
         try:
             reader = csv.DictReader(input_handle)
             for row in reader:
-                if limit_rows is not None and rows_read >= limit_rows:
-                    break
                 rows_read += 1
                 if row.get("split") != "train":
                     split_mismatches += 1
@@ -128,7 +125,6 @@ def train_rule_model(
     )
     token_stats = _token_stats(token_counter, rows_loaded)
     warnings = _warnings(
-        limit_rows=limit_rows,
         invalid_rows=invalid_rows,
         fallback_cluster_rows=fallback_cluster_rows,
         empty_token_rows=empty_token_rows,
@@ -155,7 +151,6 @@ def train_rule_model(
         "min_lift": config.rules.min_lift,
         "max_itemset_size": config.rules.max_itemset_size,
         "rare_support_floor": config.rules.rare_support_floor,
-        "limit_rows": limit_rows,
         "warnings": warnings,
     }
 
@@ -246,15 +241,12 @@ def _token_stats(token_counter: Counter[str], num_transactions: int) -> dict[str
 
 
 def _warnings(
-    limit_rows: int | None,
     invalid_rows: int,
     fallback_cluster_rows: int,
     empty_token_rows: int,
     num_rules: int,
 ) -> list[str]:
     warnings: list[str] = []
-    if limit_rows is not None:
-        warnings.append(f"limit_rows={limit_rows} was applied; artifact is for smoke/debug use")
     if invalid_rows:
         warnings.append(f"skipped {invalid_rows} row(s) with invalid numeric feature values")
     if fallback_cluster_rows:

@@ -23,7 +23,6 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--model", default=None, help="Model directory. Defaults to output.model_root/dataset.")
     parser.add_argument("--result-root", default=None, help="Override result root.")
-    parser.add_argument("--limit-rows", type=int, default=None, help="Limit test feature rows for smoke tests.")
     parser.add_argument("--rules", default=None, help="Rule artifact directory. Enables token/rule scoring.")
     parser.add_argument("--no-rules", action="store_true", help="Disable token/rule scoring even if config enables it.")
     return parser
@@ -36,7 +35,6 @@ def main(argv: list[str] | None = None) -> int:
         project_root=args.project_root,
         model_dir=args.model,
         result_root=args.result_root,
-        limit_rows=args.limit_rows,
         rules_dir=args.rules,
         use_rules=False if args.no_rules else (True if args.rules is not None else None),
     )
@@ -49,7 +47,6 @@ def run_test(
     project_root: str | Path = SRC_ROOT,
     model_dir: str | Path | None = None,
     result_root: str | Path | None = None,
-    limit_rows: int | None = None,
     rules_dir: str | Path | None = None,
     use_rules: bool | None = None,
 ) -> dict:
@@ -64,7 +61,6 @@ def run_test(
         config,
         model_dir=resolved_model_dir,
         result_dir=config.result_dir,
-        limit_rows=limit_rows,
         rules_dir=resolved_rules_dir,
         use_rules=use_rules,
     )

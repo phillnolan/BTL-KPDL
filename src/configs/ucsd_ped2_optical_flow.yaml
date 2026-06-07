@@ -98,16 +98,3 @@ rules:
   rare_support_floor: 0.001
   rare_score_cap: 1.0
 
-visualization:
-  output_root: "outputs/visualizations_spec7_flow"
-  colormap: "JET"
-  alpha: 0.45
-  heatmap_normalization: "per_frame"
-  draw_grid: false
-  draw_top_cells: true
-  top_cells_per_frame: 5
-  top_frames: 30
-  min_score: 0.70
-  frame_source: "preprocessed"
-  image_format: "png"
-  video_fps: 10

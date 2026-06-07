@@ -28,7 +28,6 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--model-root", default=None, help="Override output model root.")
     parser.add_argument("--clusters-per-cell", type=int, default=None, help="Override model.clusters_per_cell.")
     parser.add_argument("--threshold-percentile", type=float, default=None, help="Override model threshold percentile.")
-    parser.add_argument("--limit-rows", type=int, default=None, help="Limit train feature rows for smoke tests.")
     return parser
 
 
@@ -40,7 +39,6 @@ def main(argv: list[str] | None = None) -> int:
         model_root=args.model_root,
         clusters_per_cell=args.clusters_per_cell,
         threshold_percentile=args.threshold_percentile,
-        limit_rows=args.limit_rows,
     )
     print(json.dumps(_public_summary(summary), indent=2))
     return 0
@@ -52,7 +50,6 @@ def run_train(
     model_root: str | Path | None = None,
     clusters_per_cell: int | None = None,
     threshold_percentile: float | None = None,
-    limit_rows: int | None = None,
 ) -> dict[str, Any]:
     config = load_anomaly_config(
         config_path=config_path,
@@ -70,7 +67,6 @@ def run_train(
         config.train_feature_path,
         feature_columns=config.feature_columns,
         expected_split="train",
-        limit_rows=limit_rows,
     )
     training = train_per_cell(loaded.by_cell, cell_ids, config)
 
@@ -81,9 +77,7 @@ def run_train(
 
     expected_rows = _expected_rows(preprocess_stats, "train")
     warnings: list[str] = []
-    if limit_rows is not None:
-        warnings.append(f"limit_rows={limit_rows} was applied; artifact is for smoke/debug use")
-    elif expected_rows is not None and expected_rows != loaded.rows_read:
+    if expected_rows is not None and expected_rows != loaded.rows_read:
         warnings.append(f"train row count mismatch: expected {expected_rows}, read {loaded.rows_read}")
     if loaded.invalid_rows:
         warnings.append(f"skipped {loaded.invalid_rows} row(s) with invalid numeric feature values")
@@ -113,7 +107,6 @@ def run_train(
         "train_rows_read": loaded.rows_read,
         "train_rows_loaded": loaded.rows_loaded,
         "invalid_rows": loaded.invalid_rows,
-        "limit_rows": limit_rows,
         "warnings": warnings,
     }
     thresholds_payload = {

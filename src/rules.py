@@ -26,7 +26,6 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--model", default=None, help="SPEC 3 model directory. Defaults to output.model_root/dataset.")
     parser.add_argument("--output-dir", default=None, help="Override rule artifact directory.")
-    parser.add_argument("--limit-rows", type=int, default=None, help="Limit train feature rows for smoke tests.")
     parser.add_argument("--write-transactions", action="store_true", help="Write all train transactions as JSONL.")
     parser.add_argument("--min-support", type=float, default=None, help="Override rules.min_support.")
     parser.add_argument("--min-confidence", type=float, default=None, help="Override rules.min_confidence.")
@@ -42,7 +41,6 @@ def main(argv: list[str] | None = None) -> int:
         project_root=args.project_root,
         model_dir=args.model,
         output_dir=args.output_dir,
-        limit_rows=args.limit_rows,
         write_transactions=args.write_transactions,
         min_support=args.min_support,
         min_confidence=args.min_confidence,
@@ -58,7 +56,6 @@ def run_rules(
     project_root: str | Path = SRC_ROOT,
     model_dir: str | Path | None = None,
     output_dir: str | Path | None = None,
-    limit_rows: int | None = None,
     write_transactions: bool = False,
     min_support: float | None = None,
     min_confidence: float | None = None,
@@ -79,7 +76,6 @@ def run_rules(
         config,
         model_dir=resolved_model_dir,
         output_path=resolved_output_dir,
-        limit_rows=limit_rows,
         write_transactions=write_transactions,
     )
 

@@ -37,7 +37,6 @@ DIRECTION_LABELS = (
 def fit_token_bins(
     feature_path: str | Path,
     expected_split: str = "train",
-    limit_rows: int | None = None,
 ) -> dict[str, Any]:
     required_columns = METADATA_COLUMNS + TOKEN_NUMERIC_COLUMNS
     validate_feature_header(feature_path, required_columns)
@@ -51,8 +50,6 @@ def fit_token_bins(
     with Path(feature_path).open("r", newline="", encoding="utf-8") as handle:
         reader = csv.DictReader(handle)
         for row in reader:
-            if limit_rows is not None and rows_read >= limit_rows:
-                break
             rows_read += 1
             if row.get("split") != expected_split:
                 split_mismatches += 1
@@ -89,7 +86,6 @@ def fit_token_bins(
         "rows_read": rows_read,
         "rows_used": rows_used,
         "invalid_rows": invalid_rows,
-        "limit_rows": limit_rows,
         "features": {
             MOTION_COLUMN: {
                 "q20": motion_quantiles[0],

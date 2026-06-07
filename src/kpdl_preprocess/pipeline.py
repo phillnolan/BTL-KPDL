@@ -3,7 +3,7 @@ from __future__ import annotations
 import csv
 import json
 import sys
-from collections import defaultdict, deque
+from collections import deque
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -22,8 +22,6 @@ def run_preprocess(
     project_root: str | Path,
     output_root: str | Path | None = None,
     split: str | None = None,
-    limit_videos: int | None = None,
-    limit_frames: int | None = None,
     progress_every: int | None = None,
 ) -> dict:
     config = load_config(config_path)
@@ -47,7 +45,6 @@ def run_preprocess(
         json.dump(grid_payload, handle, indent=2)
 
     sources = scan_dataset(config, project_root, split)
-    sources = _limit_sources_per_split(sources, limit_videos)
     active_splits = sorted({source.split for source in sources} or ({split} if split else {"train", "test"}))
 
     stats = _new_stats(dataset, grid_payload, config_path, active_splits, direction_bins)
@@ -85,7 +82,6 @@ def run_preprocess(
                     source_total=source_total,
                     cube_length=cube_length,
                     cube_stride=cube_stride,
-                    limit_frames=limit_frames,
                     progress_every=progress_every,
                 )
         finally:
@@ -115,7 +111,6 @@ def _process_source(
     source_total: int,
     cube_length: int,
     cube_stride: int,
-    limit_frames: int | None,
     progress_every: int | None,
 ) -> None:
     split_stats = stats["splits"][source.split]
@@ -126,7 +121,7 @@ def _process_source(
     num_cubes = 0
     original_width = video_probe.get("original_width")
     original_height = video_probe.get("original_height")
-    expected_frames = _expected_frame_count(video_probe.get("num_frames_hint"), limit_frames)
+    expected_frames = _expected_frame_count(video_probe.get("num_frames_hint"))
     buffer: deque[FrameRecord] = deque(maxlen=cube_length)
     should_log_progress = progress_every is not None and progress_every > 0
 
@@ -137,7 +132,7 @@ def _process_source(
         )
 
     try:
-        for frame in iter_preprocessed_frames(source, config, limit_frames=limit_frames):
+        for frame in iter_preprocessed_frames(source, config):
             num_frames += 1
             if original_width is None:
                 original_width = frame.original_width
@@ -230,19 +225,6 @@ def _frame_manifest_row(frame: FrameRecord) -> dict[str, object]:
     }
 
 
-def _limit_sources_per_split(sources: list[VideoSource], limit_videos: int | None) -> list[VideoSource]:
-    if limit_videos is None:
-        return sources
-    counts: dict[str, int] = defaultdict(int)
-    limited: list[VideoSource] = []
-    for source in sources:
-        if counts[source.split] >= limit_videos:
-            continue
-        limited.append(source)
-        counts[source.split] += 1
-    return limited
-
-
 def _new_stats(
     dataset: str,
     grid_payload: dict,
@@ -302,15 +284,13 @@ def _blank_none(value: object) -> object:
     return "" if value is None else value
 
 
-def _expected_frame_count(num_frames_hint: object, limit_frames: int | None) -> int | None:
+def _expected_frame_count(num_frames_hint: object) -> int | None:
     try:
         hint = int(num_frames_hint) if num_frames_hint is not None else None
     except (TypeError, ValueError):
         hint = None
     if hint is not None and hint <= 0:
         hint = None
-    if limit_frames is not None:
-        return min(limit_frames, hint) if hint is not None else limit_frames
     return hint
 
 

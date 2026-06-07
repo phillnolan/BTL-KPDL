@@ -21,7 +21,6 @@ class FeatureLoadResult:
     rows_loaded: int
     invalid_rows: int
     split_mismatches: int
-    limit_rows: int | None
 
 
 def require_files(paths: list[Path]) -> None:
@@ -64,7 +63,6 @@ def load_features_by_cell(
     path: str | Path,
     feature_columns: list[str],
     expected_split: str,
-    limit_rows: int | None = None,
 ) -> FeatureLoadResult:
     required_columns = METADATA_COLUMNS + feature_columns
     header = validate_feature_header(path, required_columns)
@@ -77,8 +75,6 @@ def load_features_by_cell(
     with Path(path).open("r", newline="", encoding="utf-8") as handle:
         reader = csv.DictReader(handle)
         for row in reader:
-            if limit_rows is not None and rows_read >= limit_rows:
-                break
             rows_read += 1
             if row.get("split") != expected_split:
                 split_mismatches += 1
@@ -100,7 +96,6 @@ def load_features_by_cell(
         rows_loaded=rows_loaded,
         invalid_rows=invalid_rows,
         split_mismatches=split_mismatches,
-        limit_rows=limit_rows,
     )
 
 

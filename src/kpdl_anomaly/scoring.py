@@ -26,7 +26,6 @@ def score_features(
     config: AnomalyConfig,
     model_dir: str | Path,
     result_dir: str | Path | None = None,
-    limit_rows: int | None = None,
     rules_dir: str | Path | None = None,
     use_rules: bool | None = None,
 ) -> dict[str, Any]:
@@ -77,8 +76,6 @@ def score_features(
         writer.writeheader()
 
         for row in reader:
-            if limit_rows is not None and rows_read >= limit_rows:
-                break
             rows_read += 1
             if row.get("split") != "test":
                 split_mismatches += 1
@@ -191,7 +188,6 @@ def score_features(
         fallback_rows=fallback_rows,
         frame_records=frame_records,
         alerts=alerts,
-        limit_rows=limit_rows,
         rule_dir=rule_load.rule_dir,
         rule_warnings=rule_load.warnings,
         rules_requested=requested_rules,
@@ -349,7 +345,6 @@ def _stats(
     fallback_rows: int,
     frame_records: list[dict[str, Any]],
     alerts: list[dict[str, Any]],
-    limit_rows: int | None,
     rule_dir: Path | None,
     rule_warnings: list[str],
     rules_requested: bool,
@@ -378,7 +373,6 @@ def _stats(
         "rows_scored": rows_scored,
         "invalid_rows": invalid_rows,
         "fallback_rows": fallback_rows,
-        "limit_rows": limit_rows,
         "num_frames": len(frame_records),
         "severity_counts": severity_counts,
         "num_alerts": len(alerts),

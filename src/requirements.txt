@@ -7,7 +7,7 @@
 # Numeric arrays, feature extraction, scoring, and threshold statistics.
 numpy>=1.24
 
-# Video/image IO, frame preprocessing, optical flow, heatmaps, and MP4 export.
+# Video/image IO, frame preprocessing, optical flow, and evaluation mask reading.
 # Imported in the code as cv2.
 opencv-python-headless>=4.8
 

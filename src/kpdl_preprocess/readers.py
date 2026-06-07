@@ -24,13 +24,12 @@ def _cv2():
 def iter_preprocessed_frames(
     source: VideoSource,
     config: dict,
-    limit_frames: int | None = None,
 ) -> Iterator[FrameRecord]:
     if source.input_type == "frame_sequence":
-        yield from _iter_frame_sequence(source, config, limit_frames)
+        yield from _iter_frame_sequence(source, config)
         return
     if source.input_type == "video":
-        yield from _iter_video(source, config, limit_frames)
+        yield from _iter_video(source, config)
         return
     raise ConfigError(f"Unsupported source input_type: {source.input_type}")
 
@@ -56,12 +55,9 @@ def probe_video(source: VideoSource) -> dict:
 def _iter_frame_sequence(
     source: VideoSource,
     config: dict,
-    limit_frames: int | None,
 ) -> Iterator[FrameRecord]:
     cv2 = _cv2()
     files = sorted_natural(source.source_path.glob("*.tif"))
-    if limit_frames is not None:
-        files = files[:limit_frames]
 
     for index, image_path in enumerate(files, start=1):
         raw = cv2.imread(str(image_path), cv2.IMREAD_UNCHANGED)
@@ -86,7 +82,6 @@ def _iter_frame_sequence(
 def _iter_video(
     source: VideoSource,
     config: dict,
-    limit_frames: int | None,
 ) -> Iterator[FrameRecord]:
     cv2 = _cv2()
     cap = cv2.VideoCapture(str(source.source_path))
@@ -95,12 +90,10 @@ def _iter_video(
 
     fps = float(cap.get(cv2.CAP_PROP_FPS) or 0.0)
     frame_count_hint = int(cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0) or None
-    safety_limit = _video_safety_limit(frame_count_hint, limit_frames)
+    safety_limit = _video_safety_limit(frame_count_hint)
     frame_index = 0
     try:
         while True:
-            if limit_frames is not None and frame_index >= limit_frames:
-                break
             if safety_limit is not None and frame_index >= safety_limit:
                 break
             ok, raw = cap.read()
@@ -158,9 +151,8 @@ def preprocess_frame(raw: np.ndarray, config: dict) -> tuple[np.ndarray, int, in
     return gray, original_width, original_height
 
 
-def _video_safety_limit(frame_count_hint: int | None, limit_frames: int | None) -> int | None:
+def _video_safety_limit(frame_count_hint: int | None) -> int | None:
     if frame_count_hint is None or frame_count_hint <= 0:
-        return limit_frames
+        return None
     tolerance = max(100, int(frame_count_hint * 0.05))
-    guarded_limit = frame_count_hint + tolerance
-    return min(guarded_limit, limit_frames) if limit_frames is not None else guarded_limit
+    return frame_count_hint + tolerance
