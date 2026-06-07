@@ -1,18 +1,22 @@
-# Runtime dependencies for the KPDL anomaly detection pipeline.
+# Runtime dependencies for the KPDL video anomaly detection pipeline.
+# Requires Python 3.10+.
 #
 # Install from the src directory with:
 #   python -m pip install -r requirements.txt
 
-# Numeric arrays and feature processing.
+# Numeric arrays, feature extraction, scoring, and threshold statistics.
 numpy>=1.24
 
-# Video/image IO, frame preprocessing, heatmap rendering, and MP4 export.
+# Video/image IO, frame preprocessing, optical flow, heatmaps, and MP4 export.
+# Imported in the code as cv2.
 opencv-python-headless>=4.8
 
 # YAML configuration files in configs/.
+# Imported in the code as yaml.
 PyYAML>=6.0
 
-# Per-cell MiniBatchKMeans and StandardScaler models.
+# MiniBatchKMeans, StandardScaler, and frame-level evaluation metrics.
+# Imported in the code as sklearn.
 scikit-learn>=1.3
 
 # Model/scaler serialization.
