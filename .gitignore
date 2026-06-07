@@ -15,12 +15,9 @@ repomix-output.xml
 /.agents/
 
 # LaTeX build byproducts
-/latex/*.aux
-/latex/*.fdb_latexmk
-/latex/*.fls
-/latex/*.log
-/latex/*.out
-/latex/*.toc
+/latex/
+/src/latex/
+
 
 # Python runtime/cache files
 __pycache__/
