@@ -1,0 +1,7 @@
+interface:
+  display_name: "Agent Epic"
+  short_description: "Xác định Epic sau PRD và Architecture."
+  default_prompt: "Dùng $epic-agent để tạo báo cáo Epic sau khi đã có PRD và Architecture."
+
+policy:
+  allow_implicit_invocation: true

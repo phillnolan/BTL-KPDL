@@ -1,0 +1,7 @@
+interface:
+  display_name: "Agent Task"
+  short_description: "Chia Epic thành task toàn cục."
+  default_prompt: "Dùng $task-agent để chia Epic thành các task đánh số toàn cục."
+
+policy:
+  allow_implicit_invocation: true

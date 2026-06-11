@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <title>Báo Cáo Debug: Lỗi Model gpt-5.5 Không Tồn Tại v1.0</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="report.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Báo Cáo Debug: Lỗi Model gpt-5.5 Không Tồn Tại v1.0</h1>
+    <p>Ghi nhận và chẩn đoán lỗi ModelNotFoundError (404) khi gọi model gpt-5.5 qua gemini CLI.</p>
+    <div class="metadata" aria-label="Metadata">
+      <div class="meta-item"><strong>Artifact ID</strong>gemini_3.1_flash_lite-debug-model-not-found-v1.0</div>
+      <div class="meta-item"><strong>Model</strong>gemini-3.1-flash-lite</div>
+      <div class="meta-item"><strong>Vai trò agent</strong>debug-agent</div>
+      <div class="meta-item"><strong>Trạng thái</strong>Bị chặn</div>
+      <div class="meta-item"><strong>Output path</strong>agents-output/gemini_3.1_flash_lite-debug-model-not-found-v1.0.html</div>
+    </div>
+  </header>
+
+  <section class="section">
+    <h2>Lỗi Gặp Phải</h2>
+    <p>Khi thực hiện lệnh <code>& '.agents/scripts/invoke-gpt-5.5.ps1'</code>, hệ thống trả về lỗi:</p>
+    <pre><code>ModelNotFoundError: Requested entity was not found. (Status Code: 404)</code></pre>
+    <p>Lỗi này xuất hiện ngay cả khi thử gọi trực tiếp qua terminal: <code>gemini -m gpt-5.5 -p "test"</code>.</p>
+  </section>
+
+  <section class="section">
+    <h2>Bằng Chứng Và Mẫu Lặp</h2>
+    <ul>
+      <li><strong>Mẫu lặp:</strong> Lỗi xảy ra 100% khi sử dụng model name <code>gpt-5.5</code> hoặc <code>gemini-1.5-pro</code>.</li>
+      <li><strong>Bằng chứng thành công:</strong> Các model <code>gemini-3-flash-preview</code> và <code>gemini-3.1-flash-lite</code> hoạt động bình thường.</li>
+      <li><strong>Dữ liệu cũ:</strong> Các artifact trong <code>agents-output/</code> (PRD v1.1, Architecture v1.0, Epic v1.1) đều ghi model <code>gpt-5.5</code>. Điều này gợi ý rằng trước đó model này có tồn tại hoặc được alias trong một cấu hình khác.</li>
+    </ul>
+  </section>
+
+  <section class="section">
+    <h2>Nguyên Nhân Nghi Ngờ</h2>
+    <ul>
+      <li><strong>Giả thuyết chính:</strong> Model <code>gpt-5.5</code> (thuộc provider Codex theo common rules) không khả dụng trong môi trường API hiện tại của <code>gemini</code> CLI version 0.46.0.</li>
+      <li><strong>Giả thuyết phụ:</strong> Có sự thay đổi về quyền truy cập hoặc cấu hình model của project mà phiên làm việc hiện tại không nhận được.</li>
+    </ul>
+  </section>
+
+  <section class="section">
+    <h2>Hành Động Phục Hồi Đã Thử</h2>
+    <ol>
+      <li>Kiểm tra version CLI: <code>0.46.0</code>.</li>
+      <li>Thử model phổ biến: <code>gemini-1.5-pro</code> (Thất bại - 404).</li>
+      <li>Thử model dự phòng: <code>gemini-3-flash-preview</code> (Thành công).</li>
+    </ol>
+  </section>
+
+  <section class="section">
+    <h2>Đề Xuất Hướng Xử Lý</h2>
+    <p>Vì <code>gpt-5.5</code> là model bắt buộc cho các tác vụ quan trọng (PRD, Architecture, Epic, Task) theo common rules, nhưng lại không tồn tại, tôi đề xuất:</p>
+    <div class="warning">
+      <p><strong>Sử dụng gemini-3-flash-preview làm model thay thế tạm thời cho gpt-5.5.</strong></p>
+    </div>
+    <p>Mặc dù rule quy định <code>gemini-3-flash-preview</code> dùng cho review, nhưng đây là model mạnh nhất hiện có thể chạy được để không làm gián đoạn quy trình chia Task.</p>
+  </section>
+
+  <section class="section">
+    <h2>Bước Tiếp Theo</h2>
+    <ul>
+      <li>Cập nhật <code>agents-output/index.md</code> với báo cáo debug này.</li>
+      <li>Hỏi người dùng về việc cho phép dùng <code>gemini-3-flash-preview</code> thay thế <code>gpt-5.5</code> hoặc cung cấp thông tin cấu hình cho <code>gpt-5.5</code>.</li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>

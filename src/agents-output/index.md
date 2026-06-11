@@ -1,0 +1,15 @@
+# Chỉ Mục Đầu Ra Agent
+
+| file | trạng thái | mô tả |
+|---|---|---|
+| agents-output/gpt_5.5-prd-v1.0.html | Đã thay thế | PRD kế hoạch cải thiện mô hình phát hiện bất thường camera: adaptive threshold, score-based cell filtering, dynamic K cho MiniBatchKMeans và weighted association rules. Đã được thay thế bởi agents-output/gpt_5.5-prd-v1.1.html. |
+| agents-output/gemini_3_flash-review-prd-v1.0.html | Đã đọc | Báo cáo rà soát PRD cải thiện mô hình phát hiện bất thường camera. Các finding/rủi ro đã được xử lý trong agents-output/gpt_5.5-prd-v1.1.html. |
+| agents-output/gpt_5.5-prd-v1.1.html | Đã đọc | PRD cập nhật sau review Gemini: bổ sung guardrail Precision/False Positive, validation/calibration từ train, ngân sách Dynamic K, chuẩn hóa nguồn ghi chú nghiên cứu sơ bộ và ngày lập 2026-06-12. |
+| agents-output/gpt_5.5-architecture-v1.0.html | Đã đọc | Báo cáo kiến trúc đề xuất cho kế hoạch cải thiện mô hình: Dynamic K, Sigma threshold, Connected components và Weighted association rules. |
+| agents-output/gpt_5.5-epic-v1.0.html | Đã thay thế | Báo cáo Epic chia dự án thành các đầu việc lớn (epic-01 đến epic-06) dựa trên PRD v1.1 và Architecture v1.0. Đã được thay thế bởi agents-output/gpt_5.5-epic-v1.1.html sau review Gemini. |
+| agents-output/gemini_3_flash-review-epic-v1.0.html | Đã đọc | Báo cáo rà soát Epic v1.0: yêu cầu làm rõ tính bắt buộc của FP Analysis theo guardrail và bổ sung flag no_validation_mode. |
+| agents-output/gpt_5.5-epic-v1.1.html | Đã tạo | Báo cáo Epic v1.1 cập nhật sau review Gemini: làm rõ FP Analysis theo guardrail Precision, bổ sung no_validation_mode và nhấn mạnh calibration split giữ toàn vẹn ngữ cảnh. |
+| agents-output/gemini_3_flash-review-epic-v1.1.html | Đã đọc | Báo cáo rà soát Epic v1.1: xác nhận đã xử lý các finding từ v1.0 và duyệt chuyển sang bước chia Task. |
+| agents-output/gemini_3.1_flash_lite-debug-model-not-found-v1.0.html | Đã tạo | Báo cáo debug: Model gpt-5.5 bị lỗi 404 ModelNotFoundError; đề xuất dùng gemini-3-flash-preview thay thế. |
+| agents-output/gpt_5.5-task-v1.0.html | Đã duyệt | Báo cáo Task v1.0 chia Epic v1.1 đã duyệt thành 12 task triển khai toàn cục; đã bổ sung tiền đề xử lý wrapper gpt-5.5, fallback metadata calibration và xác minh UTF-8 theo review. |
+| agents-output/gemini_3_flash-review-task-v1.0.html | Đã đọc | Báo cáo rà soát Task v1.0: có 1 finding trung bình về blocker wrapper gpt-5.5 và 2 finding thấp về calibration metadata/UTF-8. |

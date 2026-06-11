@@ -1,0 +1,7 @@
+interface:
+  display_name: "Agent Điều Phối"
+  short_description: "Điều phối bàn giao agent thật."
+  default_prompt: "Dùng $boss-agent để chia yêu cầu dự án thành các lượt bàn giao agent thật."
+
+policy:
+  allow_implicit_invocation: true

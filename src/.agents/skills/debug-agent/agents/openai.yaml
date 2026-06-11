@@ -1,0 +1,4 @@
+interface:
+  display_name: "Debug Agent"
+  short_description: "Tự dừng retry lặp, ghi nhận lỗi và phục hồi có kiểm soát."
+  default_prompt: "Dùng debug-agent vì cùng một lỗi hoặc blocker đã lặp lại."

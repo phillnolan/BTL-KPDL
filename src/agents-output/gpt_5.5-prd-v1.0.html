@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <title>PRD Kế Hoạch Cải Thiện Mô Hình Phát Hiện Bất Thường Camera</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="report.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>PRD Kế Hoạch Cải Thiện Mô Hình Phát Hiện Bất Thường Camera</h1>
+    <p>Đặc tả yêu cầu sản phẩm cho kế hoạch tăng khả năng phát hiện bất thường của pipeline học hành vi bình thường theo lưới không gian - thời gian.</p>
+    <div class="metadata" aria-label="Metadata">
+      <div class="meta-item"><strong>Artifact ID</strong>gpt_5.5-prd-v1.0</div>
+      <div class="meta-item"><strong>Model</strong>gpt-5.5</div>
+      <div class="meta-item"><strong>Vai trò agent</strong>prd-agent</div>
+      <div class="meta-item"><strong>Trạng thái người đọc</strong>Chưa đọc</div>
+      <div class="meta-item"><strong>Output path</strong>agents-output/gpt_5.5-prd-v1.0.html</div>
+      <div class="meta-item"><strong>Ngày lập</strong>2026-06-11</div>
+      <div class="meta-item"><strong>Nguồn đã đọc</strong>agents-output/index.md; agents-output/report.css; .agents/references/common-agent-rules.md; .agents/skills/prd-agent/SKILL.md; .agents/skills/boss-agent/SKILL.md; README.md; a.md</div>
+    </div>
+  </header>
+
+  <section class="summary">
+    <h2>Kết Quả Chính</h2>
+    <p>PRD này chốt kế hoạch cải thiện mô hình theo 4 hướng: nới và thích nghi ngưỡng bất thường theo từng ô, thay Top-K cố định bằng lọc theo điểm và liên thông không gian, chọn số cụm K động cho MiniBatchKMeans theo từng ô, và chuyển luật kết hợp từ vi phạm nhị phân sang điểm vi phạm có trọng số theo độ tin cậy luật.</p>
+    <p>Mục tiêu sản phẩm là tăng Recall frame-level và giảm bỏ sót bất thường diễn tiến chậm, trong khi vẫn giữ pipeline hiện tại, khả năng giải thích bằng cell/heatmap và khả năng so sánh với baseline cũ.</p>
+  </section>
+
+  <section class="section">
+    <h2>Bối Cảnh</h2>
+    <p>Dự án hiện xây dựng pipeline phát hiện hành vi bất thường trong video giám sát bằng cách chia frame thành lưới, tạo cube thời gian, trích xuất đặc trưng chuyển động/độ sáng, huấn luyện MiniBatchKMeans theo từng cell, sinh token và luật kết hợp, sau đó chấm điểm bất thường và đánh giá frame-level.</p>
+    <p>Ghi chú trong <code>a.md</code> chỉ ra rằng mô hình đang có nguy cơ giảm Recall do các quyết định quá cứng ở nhiều tầng: ngưỡng phân vị thứ 99, Top-K cell cố định, số cụm K cố định bằng 5, và luật kết hợp chấm theo kiểu đúng/sai. Những điểm này có thể làm bất thường thật bị làm mượt, bị nhiễu cell khác chiếm chỗ, hoặc bị gán token sai từ giai đoạn phân cụm.</p>
+  </section>
+
+  <section class="section">
+    <h2>Mục Tiêu</h2>
+    <ul>
+      <li>Tăng khả năng phát hiện các bất thường thật nhưng có điểm tăng chậm, phân tán theo vùng hoặc không nằm trong Top-K cell cứng.</li>
+      <li>Giảm False Negative sinh ra từ ngưỡng quá sát phân phối train và từ các cell có ít dữ liệu huấn luyện.</li>
+      <li>Làm cho mô hình phân cụm theo cell linh hoạt hơn bằng cách chọn số cụm phù hợp với độ phức tạp hành vi bình thường của từng vùng ảnh.</li>
+      <li>Giữ tính giải thích của pipeline: mỗi cảnh báo phải truy vết được từ cell, cụm, luật bị vi phạm, điểm vi phạm và vùng liên thông không gian nếu có.</li>
+      <li>Cho phép so sánh định lượng giữa baseline hiện tại và cấu hình cải tiến trên các bộ UCSD Ped1, UCSD Ped2 và CUHK Avenue khi dữ liệu tương ứng sẵn sàng.</li>
+    </ul>
+  </section>
+
+  <section class="section">
+    <h2>Ngoài Phạm Vi</h2>
+    <ul>
+      <li>Không thay thế pipeline hiện tại bằng mô hình deep learning end-to-end.</li>
+      <li>Không thay đổi schema dữ liệu gốc, quy trình tiền xử lý chính hoặc cách chia tập train/test của các bộ dữ liệu.</li>
+      <li>Không dùng ground truth của tập test để học ngưỡng, chọn K, chọn luật hoặc tinh chỉnh điểm trong pha train.</li>
+      <li>Không loại bỏ MiniBatchKMeans hoặc luật kết hợp; kế hoạch này cải thiện các thành phần đó thay vì thay thế hoàn toàn.</li>
+      <li>Không tối ưu giao diện người dùng hoặc dashboard; đầu ra yêu cầu là file kết quả, log, chỉ số và dữ liệu giải thích phục vụ nghiên cứu.</li>
+    </ul>
+  </section>
+
+  <section class="section">
+    <h2>Quyết Định Người Dùng Đã Chốt</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Nhóm cải thiện</th>
+          <th>Quyết định</th>
+          <th>Lý do sản phẩm</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Ngưỡng bất thường</td>
+          <td>Nới ngưỡng từ percentile 99 lên lựa chọn rộng hơn như percentile 99.5 hoặc công thức <code>mu + k * sigma</code>; áp dụng hệ số mở rộng cho cell có ít mẫu.</td>
+          <td>Giảm việc ép một phần dữ liệu train bình thường ở biên thành bất thường, từ đó giảm bỏ sót khi test bị smoothing hoặc tổng hợp điểm làm dịu tín hiệu.</td>
+        </tr>
+        <tr>
+          <td>Tổng hợp điểm frame</td>
+          <td>Thay Top-K cố định bằng lọc cell theo ngưỡng điểm; cộng/trung bình các cell vượt ngưỡng và nhận diện cụm cell liên thông không gian.</td>
+          <td>Tránh để nhiễu cục bộ chiếm hết Top-K và bỏ rơi bất thường thật ở các cell kế tiếp.</td>
+        </tr>
+        <tr>
+          <td>MiniBatchKMeans</td>
+          <td>Chọn K động theo từng cell bằng Silhouette Score hoặc Elbow/WCSS, quét khoảng K hợp lý thay vì cố định K = 5.</td>
+          <td>Cell có hành vi bình thường phức tạp cần nhiều cụm hơn; cell đơn giản cần ít cụm hơn để tránh nhiễu token.</td>
+        </tr>
+        <tr>
+          <td>Luật kết hợp</td>
+          <td>Chuyển vi phạm luật từ nhị phân sang Weighted Association Rules, ưu tiên trọng số theo confidence của luật bị vi phạm.</td>
+          <td>Vi phạm luật có confidence cao phải làm tăng điểm mạnh hơn, còn luật yếu chỉ tăng nhẹ hoặc bị bỏ qua.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="section">
+    <h2>Yêu Cầu Chức Năng</h2>
+
+    <h3>FR1. Cấu Hình Ngưỡng Bất Thường Linh Hoạt</h3>
+    <ul>
+      <li>Hệ thống phải hỗ trợ ít nhất hai chiến lược ngưỡng theo cell: percentile và <code>mu + k * sigma</code>.</li>
+      <li>Percentile mặc định cho cấu hình cải tiến là 99.5, đồng thời vẫn cho phép chạy baseline percentile 99 để so sánh.</li>
+      <li>Với cell có số mẫu huấn luyện thấp hơn ngưỡng cấu hình, hệ thống phải áp dụng hệ số mở rộng ngưỡng, ví dụ <code>threshold * 1.2</code>.</li>
+      <li>Mỗi cell phải lưu metadata ngưỡng gồm số mẫu, chiến lược, giá trị percentile hoặc k, hệ số mở rộng và ngưỡng cuối cùng.</li>
+      <li>Không được học ngưỡng từ test set hoặc ground truth test.</li>
+    </ul>
+
+    <h3>FR2. Lọc Cell Theo Điểm Và Thành Phần Liên Thông</h3>
+    <ul>
+      <li>Hệ thống phải hỗ trợ chế độ lọc cell theo điều kiện <code>cell_score &gt; cell_score_threshold</code> thay cho Top-K cố định.</li>
+      <li>Top-K cũ phải được giữ như một chế độ baseline có thể bật/tắt bằng cấu hình để đối chiếu kết quả.</li>
+      <li>Khi nhiều cell vượt ngưỡng và kề nhau trên lưới, hệ thống phải gom chúng thành connected components theo không gian.</li>
+      <li>Điểm frame phải có thể tính từ tổng, trung bình có trọng số hoặc điểm cực đại của các cell vượt ngưỡng/nhóm liên thông, tùy cấu hình.</li>
+      <li>Kết quả test phải ghi lại danh sách cell đóng góp vào cảnh báo, kích thước vùng liên thông và điểm của từng vùng.</li>
+    </ul>
+
+    <h3>FR3. Chọn K Động Cho MiniBatchKMeans Theo Từng Cell</h3>
+    <ul>
+      <li>Trước khi huấn luyện MiniBatchKMeans cho từng cell, hệ thống phải có chế độ quét K trong khoảng cấu hình, ví dụ 2 đến 10 hoặc 2 đến 12.</li>
+      <li>Tiêu chí chọn K ưu tiên là Silhouette Score; Elbow/WCSS được dùng như lựa chọn thay thế khi Silhouette không khả thi.</li>
+      <li>Cell có quá ít mẫu phải dùng fallback an toàn: K nhỏ, ngưỡng mở rộng, hoặc bỏ qua huấn luyện cell theo quy tắc đã cấu hình.</li>
+      <li>Output model phải lưu K được chọn, điểm đánh giá K và lý do fallback nếu có.</li>
+      <li>Việc chọn K phải có random seed cố định để kết quả thí nghiệm có thể tái lập.</li>
+    </ul>
+
+    <h3>FR4. Weighted Association Rules</h3>
+    <ul>
+      <li>Hệ thống phải chấm điểm vi phạm luật dựa trên confidence của luật bị vi phạm thay vì chỉ gán đúng/sai.</li>
+      <li>Luật có confidence rất cao, ví dụ gần 0.99, phải đóng góp điểm bất thường lớn hơn luật có confidence trung bình.</li>
+      <li>Luật có confidence thấp hơn ngưỡng cấu hình, ví dụ 0.60 hoặc 0.70, phải chỉ tăng nhẹ hoặc không đóng góp điểm tùy cấu hình.</li>
+      <li>Điểm luật phải có thể kết hợp với điểm khoảng cách cụm và điểm thay đổi thời gian bằng trọng số cấu hình.</li>
+      <li>Output giải thích phải nêu luật nào bị vi phạm, confidence/support/lift của luật, và điểm đóng góp của luật đó.</li>
+    </ul>
+
+    <h3>FR5. So Sánh Baseline Và Cấu Hình Cải Tiến</h3>
+    <ul>
+      <li>Hệ thống phải có khả năng chạy baseline hiện tại và cấu hình cải tiến trên cùng dữ liệu đầu vào.</li>
+      <li>Báo cáo đánh giá phải so sánh Recall, Precision, F1, ROC-AUC hoặc chỉ số frame-level đang được dự án hỗ trợ.</li>
+      <li>Báo cáo phải nêu riêng tác động của từng nhóm cải thiện khi có thể: ngưỡng, lọc cell, K động và weighted rules.</li>
+      <li>Kết quả phải chỉ ra các video/frame có cải thiện Recall và các trường hợp Precision giảm đáng kể nếu có.</li>
+    </ul>
+  </section>
+
+  <section class="section">
+    <h2>Yêu Cầu Phi Chức Năng</h2>
+    <ul>
+      <li><strong>Tái lập:</strong> Mọi thử nghiệm phải có seed, cấu hình và output path rõ ràng.</li>
+      <li><strong>Không rò rỉ dữ liệu:</strong> Tập test và ground truth chỉ dùng cho đánh giá, không dùng để chọn tham số trong train.</li>
+      <li><strong>Hiệu năng có kiểm soát:</strong> Quét K động phải có giới hạn K, giới hạn số mẫu hoặc sampling để tránh làm thời gian train tăng không kiểm soát.</li>
+      <li><strong>Giải thích được:</strong> Mỗi cảnh báo phải có dữ liệu truy vết từ frame đến cell, component, cụm, ngưỡng và luật.</li>
+      <li><strong>Tương thích ngược:</strong> Các cấu hình baseline hiện có phải tiếp tục chạy được hoặc có hướng chuyển đổi rõ trong Architecture/Task tiếp theo.</li>
+    </ul>
+  </section>
+
+  <section class="section">
+    <h2>Luồng Người Dùng Và Output Mong Đợi</h2>
+    <ol>
+      <li>Nhà nghiên cứu chọn dataset và cấu hình baseline hoặc cấu hình cải tiến.</li>
+      <li>Hệ thống train mô hình theo cell, chọn K động nếu bật, tính ngưỡng theo chiến lược đã chọn và lưu metadata.</li>
+      <li>Hệ thống khai thác luật kết hợp và lưu thêm trọng số/độ tin cậy dùng cho scoring.</li>
+      <li>Ở pha test, hệ thống tính điểm cell, lọc cell theo score threshold, gom connected components và tính điểm frame.</li>
+      <li>Hệ thống sinh kết quả đánh giá frame-level, file dự đoán, thông tin giải thích và bảng so sánh với baseline.</li>
+    </ol>
+    <p>Output sản phẩm nên bao gồm: model metadata theo cell, rule metadata, kết quả dự đoán frame-level, bảng metric, log cảnh báo, và dữ liệu giải thích đủ để dựng heatmap hoặc phân tích lỗi.</p>
+  </section>
+
+  <section class="section">
+    <h2>Tiêu Chí Chấp Nhận</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Mã</th>
+          <th>Tiêu chí</th>
+          <th>Cách xác minh</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>AC1</td>
+          <td>Cấu hình baseline và cấu hình cải tiến đều chạy được mà không sửa code thủ công giữa các lượt.</td>
+          <td>Chạy train/test/evaluate với ít nhất một dataset có sẵn và so sánh output path.</td>
+        </tr>
+        <tr>
+          <td>AC2</td>
+          <td>Mỗi cell có metadata về số mẫu, ngưỡng, chiến lược ngưỡng và hệ số adaptive nếu áp dụng.</td>
+          <td>Kiểm tra file model/metadata sau train.</td>
+        </tr>
+        <tr>
+          <td>AC3</td>
+          <td>Chế độ score-based filtering giữ tất cả cell vượt ngưỡng và không bị giới hạn bởi K cố định.</td>
+          <td>Tạo hoặc dùng một video test có nhiều hơn K cell vượt ngưỡng; kiểm tra log/frame contribution.</td>
+        </tr>
+        <tr>
+          <td>AC4</td>
+          <td>Connected components trên lưới được ghi nhận trong output cảnh báo khi các cell bất thường kề nhau.</td>
+          <td>Kiểm tra danh sách component, cell thành viên, diện tích và điểm component.</td>
+        </tr>
+        <tr>
+          <td>AC5</td>
+          <td>K động được chọn theo từng cell và có fallback rõ ràng cho cell ít mẫu.</td>
+          <td>Kiểm tra selected K, score chọn K và lý do fallback trong metadata.</td>
+        </tr>
+        <tr>
+          <td>AC6</td>
+          <td>Weighted Association Rules tạo điểm vi phạm tỷ lệ với confidence và có thể giải thích từng luật đóng góp.</td>
+          <td>Kiểm tra output rule scoring với luật confidence cao và luật confidence thấp.</td>
+        </tr>
+        <tr>
+          <td>AC7</td>
+          <td>Báo cáo đánh giá thể hiện Recall của cấu hình cải tiến không thấp hơn baseline trên tập thử nghiệm đã chọn, đồng thời nêu rõ tác động đến Precision/F1.</td>
+          <td>Chạy evaluate và đối chiếu bảng metric baseline/cải tiến.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="section">
+    <h2>Rủi Ro Và Blocker</h2>
+    <ul>
+      <li><strong>Precision có thể giảm:</strong> Nới ngưỡng và giữ nhiều cell hơn có thể tăng Recall nhưng cũng tăng False Positive. Báo cáo phải luôn đi kèm Precision/F1.</li>
+      <li><strong>Chi phí train tăng:</strong> Quét K theo từng cell làm tăng thời gian huấn luyện. Cần giới hạn K, sampling hoặc cache kết quả chọn K.</li>
+      <li><strong>Cell ít mẫu khó ổn định:</strong> Adaptive threshold giúp giảm quá nhạy, nhưng nếu dữ liệu quá ít thì vẫn cần fallback rõ ràng.</li>
+      <li><strong>Luật kết hợp phụ thuộc token:</strong> Nếu K động chưa ổn định, token vẫn có thể sai và làm rule scoring nhiễu.</li>
+      <li><strong>Thiếu validation set:</strong> Nếu chỉ có train/test, việc chọn default tham số phải tránh dùng test để tinh chỉnh ngầm.</li>
+    </ul>
+  </section>
+
+  <section class="section">
+    <h2>Câu Hỏi Mở</h2>
+    <ul>
+      <li>Default chính thức cho cấu hình cải tiến nên là percentile 99.5 hay <code>mu + 3 * sigma</code> trước khi chạy thực nghiệm rộng?</li>
+      <li>Ngưỡng <code>cell_score_threshold</code> nên được học từ train, đặt theo percentile riêng, hay cấu hình thủ công cho từng dataset?</li>
+      <li>Weighted rule score nên dùng confidence đơn thuần hay kết hợp thêm support/lift trong phiên bản đầu tiên?</li>
+      <li>Giới hạn thời gian train chấp nhận được cho quét K động trên từng dataset là bao nhiêu?</li>
+    </ul>
+  </section>
+
+  <section class="section">
+    <h2>Quy Tắc Output Và Đặt Tên</h2>
+    <ul>
+      <li>PRD này đặt tại <code>agents-output/gpt_5.5-prd-v1.0.html</code>.</li>
+      <li>Các artifact tiếp theo nên đi theo luồng: Review PRD, Architecture, Review Architecture, Epic, Review Epic, Task, Review Task, Executor, Review Executor.</li>
+      <li>Artifact HTML tiếp theo phải tuân thủ quy ước <code>&lt;model-prefix&gt;-&lt;artifact-type&gt;-v&lt;major&gt;.&lt;minor&gt;.html</code> và cập nhật <code>agents-output/index.md</code>.</li>
+      <li>Không tạo mã task trong PRD; mã task toàn cục chỉ nên được sinh ở bước task-agent.</li>
+    </ul>
+  </section>
+
+  <section class="section">
+    <h2>PRD Nguồn</h2>
+    <p>Yêu cầu nguồn từ người dùng: viết một bản PRD mới cho kế hoạch cải thiện mô hình, với tất cả giải pháp đã được ghi chú trong <code>a.md</code>.</p>
+    <p>Tóm tắt nguồn <code>a.md</code>: ngưỡng percentile 99 hiện quá nghiêm ngặt; Top-K cố định có thể bỏ sót cell bất thường thật; MiniBatchKMeans K = 5 chưa phù hợp mọi cell; luật kết hợp nhị phân quá nhạy với token sai. Các giải pháp tương ứng là nới/adaptive threshold, score-based filtering và spatial connected components, dynamic K theo Silhouette/Elbow, và Weighted Association Rules.</p>
+  </section>
+</main>
+</body>
+</html>

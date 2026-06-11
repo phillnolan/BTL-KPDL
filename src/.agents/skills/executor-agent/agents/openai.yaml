@@ -1,0 +1,7 @@
+interface:
+  display_name: "Agent Thực Thi"
+  short_description: "Thực thi task được bàn giao."
+  default_prompt: "Dùng $executor-agent để thực thi task đã được bàn giao."
+
+policy:
+  allow_implicit_invocation: true

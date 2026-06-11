@@ -1,0 +1,7 @@
+interface:
+  display_name: "Agent PRD"
+  short_description: "Viết PRD HTML cho dự án."
+  default_prompt: "Dùng $prd-agent để viết PRD cho thay đổi trong dự án này."
+
+policy:
+  allow_implicit_invocation: true

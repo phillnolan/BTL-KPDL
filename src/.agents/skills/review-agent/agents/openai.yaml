@@ -1,0 +1,7 @@
+interface:
+  display_name: "Agent Rà Soát"
+  short_description: "Rà soát artifact và output dự án."
+  default_prompt: "Dùng $review-agent để rà soát artifact này của dự án."
+
+policy:
+  allow_implicit_invocation: true

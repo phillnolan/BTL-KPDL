@@ -1,0 +1,8 @@
+#:schema https://developers.openai.com/codex/config-schema.json
+
+approval_policy = "on-request"
+sandbox_mode = "workspace-write"
+persistent_instructions = "Đọc AGENTS.md và .codex/AGENTS.md. Dùng skill cục bộ trong .agents/skills khi task khớp vai trò. Đọc agents-output/index.md trước khi dùng output cũ của agent."
+
+[features]
+multi_agent = true

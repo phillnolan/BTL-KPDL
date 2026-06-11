@@ -1,0 +1,7 @@
+interface:
+  display_name: "Agent Kiến Trúc"
+  short_description: "Đề xuất kiến trúc và thư viện."
+  default_prompt: "Dùng $architecture-agent để đề xuất kiến trúc sau khi đã có PRD."
+
+policy:
+  allow_implicit_invocation: true

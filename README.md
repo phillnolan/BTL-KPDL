@@ -118,7 +118,6 @@ Project/
 Các thư mục dữ liệu và kết quả thường được sinh trong quá trình chạy:
 
 ```text
-src/dataset/
 src/outputs/preprocessed/
 src/outputs/models/
 src/outputs/rules/
