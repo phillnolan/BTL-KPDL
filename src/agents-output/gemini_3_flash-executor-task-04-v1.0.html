@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Executor Task 04 v1.0</title>
+  <link rel="stylesheet" href="report.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Executor Task 04 v1.0</h1>
+    <p>Xây dựng helper Dynamic K selection với Silhouette/Elbow, sample cap, cache key và fallback metadata.</p>
+    <div class="metadata" aria-label="Metadata">
+      <div class="meta-item"><strong>Artifact ID</strong>gemini_3_flash-executor-task-04-v1.0</div>
+      <div class="meta-item"><strong>Model</strong>Codex local execution theo chỉ đạo người dùng; output path giữ prefix gemini_3_flash</div>
+      <div class="meta-item"><strong>Vai trò agent</strong>executor-agent</div>
+      <div class="meta-item"><strong>Trạng thái người đọc</strong>Chưa đọc</div>
+      <div class="meta-item"><strong>Mã task</strong>task-04</div>
+      <div class="meta-item"><strong>Output path</strong>agents-output/gemini_3_flash-executor-task-04-v1.0.html</div>
+    </div>
+  </header>
+
+  <section class="summary">
+    <h2>Kết Quả Chính</h2>
+    <p>Đã thêm <code>kpdl_anomaly/dynamic_k.py</code> với API <code>select_dynamic_k</code>, <code>DynamicKSelection</code>, hash dữ liệu train và cache key tái lập.</p>
+    <p>Task này chưa gắn Dynamic K vào train chính để giữ đúng phân rã; task-05 sẽ tích hợp helper vào <code>train_per_cell</code> và model metadata.</p>
+  </section>
+
+  <section class="section">
+    <h2>Nguồn Đã Đọc</h2>
+    <ul>
+      <li><code>agents-output/index.md</code></li>
+      <li><code>.agents/references/common-agent-rules.md</code></li>
+      <li><code>agents-output/report.css</code></li>
+      <li><code>agents-output/gpt_5.5-prd-v1.1.html</code>, FR3/AC5/AC10</li>
+      <li><code>agents-output/gpt_5.5-architecture-v1.0.html</code></li>
+      <li><code>agents-output/gpt_5.5-task-v1.0.html</code>, vùng task-04</li>
+      <li><code>kpdl_anomaly/config.py</code>, <code>kpdl_anomaly/modeling.py</code></li>
+    </ul>
+  </section>
+
+  <section class="section">
+    <h2>File Đã Chạm</h2>
+    <table class="compact-table">
+      <thead>
+        <tr><th>File</th><th>Thay đổi</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>kpdl_anomaly/dynamic_k.py</code></td><td>Module mới cho Dynamic K selection, sample cap, Silhouette/Elbow scoring, data hash, cache key và fallback metadata.</td></tr>
+        <tr><td><code>tests/test_dynamic_k.py</code></td><td>Test chọn K theo Silhouette/Elbow, sample cap, fallback và cache key ổn định.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="section">
+    <h2>Chi Tiết Thực Thi</h2>
+    <ul>
+      <li><code>select_dynamic_k</code> nhận feature matrix theo cell và <code>AnomalyConfig</code>, trả <code>DynamicKSelection</code> có metadata đầy đủ.</li>
+      <li>Sample cap dùng RNG theo <code>random_state</code>, lấy subset ổn định khi số mẫu vượt cap.</li>
+      <li>Silhouette bỏ qua candidate không khả thi khi label không đủ điều kiện.</li>
+      <li>Elbow dùng WCSS/inertia và chọn điểm xa nhất khỏi đường nối đầu-cuối trên đường cong K/WCSS.</li>
+      <li>Cache key dùng JSON sorted và SHA-256 trên dataset, cell, feature columns, seed, min/max K, metric, sample cap và hash dữ liệu train đầy đủ.</li>
+      <li>Fallback trả selected K an toàn, status/reason rõ, không làm lỗi train khi quá ít mẫu.</li>
+    </ul>
+  </section>
+
+  <section class="section">
+    <h2>Lệnh Đã Chạy</h2>
+    <table class="compact-table">
+      <thead>
+        <tr><th>Lệnh</th><th>Kết quả</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>python -m unittest tests.test_dynamic_k -v</code></td><td>Pass: 5 test OK.</td></tr>
+        <tr><td><code>python -m unittest discover -s tests -v</code></td><td>Pass: 21 test OK.</td></tr>
+        <tr><td><code>python -m py_compile kpdl_anomaly/dynamic_k.py tests/test_dynamic_k.py</code></td><td>Pass: không lỗi cú pháp.</td></tr>
+        <tr><td>UTF-8 scan các file đã chạm</td><td>Pass: không thấy mẫu mojibake phổ biến hoặc ký tự thay thế Unicode.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="section">
+    <h2>Tiêu Chí Hoàn Thành</h2>
+    <table class="compact-table">
+      <thead>
+        <tr><th>AC</th><th>Trạng thái</th><th>Bằng chứng</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Dải K cấu hình</td><td><span class="status low">Đạt</span></td><td>Test selected K nằm trong min/max.</td></tr>
+        <tr><td>Silhouette/Elbow</td><td><span class="status low">Đạt</span></td><td>Test cả hai metric.</td></tr>
+        <tr><td>Sample cap</td><td><span class="status low">Đạt</span></td><td>Test <code>sample_count_used</code> bị giới hạn bởi cap.</td></tr>
+        <tr><td>Fallback</td><td><span class="status low">Đạt</span></td><td>Test quá ít mẫu trả fallback reason.</td></tr>
+        <tr><td>Cache key</td><td><span class="status low">Đạt</span></td><td>Test key ổn định và đổi khi dải K đổi.</td></tr>
+        <tr><td>Không đổi train behavior</td><td><span class="status low">Đạt</span></td><td>Chưa chỉnh <code>train_per_cell</code> dùng helper; task-05 sẽ tích hợp.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="note">
+    <h2>Review</h2>
+    <p>Đã review bằng <code>gemini-3-flash-preview</code>. Review có 1 finding trung bình về cache key nhạy với thứ tự dòng và 2 finding thấp về cache status/persistent cache cùng duplicate samples. Finding trung bình đã được sửa bằng canonical sort trước khi hash/sampling; duplicate samples cũng có guard fallback. Cache persistence được để đúng phạm vi task-05.</p>
+  </section>
+
+  <section class="section">
+    <h2>Rủi Ro Còn Lại</h2>
+    <ul>
+      <li>Module hiện tạo cache key và metadata <code>cache_status</code>, nhưng chưa đọc/ghi persistent cache; phần tích hợp/persistence thuộc task-05.</li>
+      <li>Ngân sách thời gian chưa có timeout cứng; task này mới kiểm soát chi phí bằng sample cap và fallback metric. Timeout thực thi nếu cần nên được gắn khi tích hợp train.</li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>

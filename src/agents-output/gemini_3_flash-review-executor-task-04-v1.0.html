@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Báo Cáo Rà Soát Executor Task 04 v1.0</title>
+  <link rel="stylesheet" href="report.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Báo Cáo Rà Soát Executor Task 04 v1.0</h1>
+    <p>Rà soát độc lập helper Dynamic K selection: Silhouette/Elbow, sampling, cache key và fallback logic.</p>
+    <div class="metadata" aria-label="Metadata">
+      <div class="meta-item"><strong>Artifact ID</strong>gemini_3_flash-review-executor-task-04-v1.0</div>
+      <div class="meta-item"><strong>Model</strong>gemini-3-flash-preview</div>
+      <div class="meta-item"><strong>Vai trò agent</strong>review-agent</div>
+      <div class="meta-item"><strong>Trạng thái người đọc</strong>Chưa đọc</div>
+      <div class="meta-item"><strong>Nguồn đã đọc</strong>agents-output/gemini_3_flash-executor-task-04-v1.0.html; kpdl_anomaly/dynamic_k.py; tests/test_dynamic_k.py; kpdl_anomaly/config.py; agents-output/gpt_5.5-task-v1.0.html</div>
+      <div class="meta-item"><strong>Output path</strong>agents-output/gemini_3_flash-review-executor-task-04-v1.0.html</div>
+    </div>
+  </header>
+
+  <section class="summary">
+    <h2>Kết Quả Rà Soát</h2>
+    <p>Kết quả executor task-04 đạt chất lượng tốt, triển khai đầy đủ các yêu cầu về logic chọn K động cho từng cell (Dynamic K). Module <code>kpdl_anomaly/dynamic_k.py</code> được thiết kế tách biệt, dễ kiểm thử và có đầy đủ metadata phục vụ truy vết (AC10).</p>
+    <p>Các thuật toán Silhouette và Elbow được cài đặt chuẩn xác. Cơ chế sampling đảm bảo tính ổn định (deterministic) nhờ <code>random_state</code>. Hệ thống fallback xử lý tốt các trường hợp biên (quá ít mẫu hoặc metric lỗi).</p>
+    <p>Xác nhận việc chưa tích hợp vào <code>train.py</code> là đúng theo phân rã task (để dành cho task-05). Unit test bao phủ các kịch bản chính và đạt trạng thái Pass.</p>
+  </section>
+
+  <section class="section">
+    <h2>Danh Sách Finding</h2>
+    
+    <div class="section finding-medium">
+      <h3>1. Tính nhạy cảm của Data Hash với thứ tự dòng (Trung bình)</h3>
+      <p>Hàm <code>hash_training_values</code> băm trực tiếp byte dữ liệu từ mảng numpy. Nếu dữ liệu đầu vào bị xáo trộn thứ tự dòng (shuffle) trước khi truyền vào <code>select_dynamic_k</code>, mã hash sẽ thay đổi mặc dù tập dữ liệu là tương đương về mặt nội dung.</p>
+      <ul>
+        <li><strong>Rủi ro:</strong> Gây "cache miss" không cần thiết nếu luồng đọc dữ liệu không đảm bảo thứ tự dòng ổn định qua các lần chạy.</li>
+        <li><strong>Đề xuất:</strong> Nếu thứ tự dòng không cố định, cân nhắc sort dữ liệu theo các cột đặc trưng chính trước khi băm, hoặc chấp nhận rủi ro cache miss nếu quy trình tiền xử lý đã đảm bảo thứ tự.</li>
+      </ul>
+    </div>
+
+    <div class="section finding-low">
+      <h3>2. Hardcoded Cache Status (Thấp)</h3>
+      <p>Trong <code>select_dynamic_k</code>, trường <code>cache_status</code> luôn được gán là <code>"miss"</code>. Điều này hợp lý vì task-04 chưa triển khai persistence (lưu/đọc file cache), nhưng cần lưu ý cập nhật logic này ở task-05 để metadata phản ánh đúng trạng thái khi có cache hit thật sự.</p>
+    </div>
+
+    <div class="section finding-low">
+      <h3>3. Silhouette Check với mẫu trùng lặp (Thấp)</h3>
+      <p>Hàm <code>_score_candidates</code> kiểm tra <code>unique_labels.size < 2</code> để tránh lỗi Silhouette. Tuy nhiên, trong trường hợp cực đoan nếu tất cả các mẫu là trùng lặp (duplicate values), <code>MiniBatchKMeans</code> có thể tạo ra các cluster trùng khít, dẫn đến lỗi khi tính Silhouette score.</p>
+      <ul>
+        <li><strong>Trạng thái:</strong> Hiện tại code đã có <code>try-except</code> ngầm hoặc kiểm tra nhãn, nhưng một check bổ sung về <code>unique_samples</code> có thể giúp fallback an toàn hơn.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>Phân Tích Chi Tiết</h2>
+
+    <div class="two-column">
+      <div class="section">
+        <h3>Thuật Toán Chọn K</h3>
+        <ul>
+          <li><strong>Silhouette:</strong> Cài đặt chuẩn, sử dụng <code>silhouette_score</code> của sklearn. Có guardrail kiểm tra số lượng nhãn.</li>
+          <li><strong>Elbow (WCSS):</strong> Sử dụng phương pháp tính khoảng cách xa nhất từ điểm trên đường cong tới đường thẳng nối điểm đầu và điểm cuối (Vector cross product). Đây là cách chọn điểm "khuỷu tay" hiệu quả và ổn định hơn so với các heuristic đơn giản.</li>
+          <li><strong>Dải K:</strong> Tuân thủ <code>min_k</code> và <code>max_k</code> từ cấu hình.</li>
+        </ul>
+      </div>
+      <div class="section">
+        <h3>Hiệu Năng & Quy Mô</h3>
+        <ul>
+          <li><strong>Sample Cap:</strong> Sử dụng <code>np.random.default_rng</code> với seed cố định và <code>np.sort(indices)</code> giúp subset dữ liệu luôn giống nhau cho cùng một bộ đầu vào, đảm bảo tính tái lập (reproducibility).</li>
+          <li><strong>Ngân sách thời gian:</strong> Việc giới hạn <code>sample_cap</code> (mặc định 5000) là biện pháp kiểm soát chi phí tính toánSilhouette (vốn có độ phức tạp O(N^2)) hiệu quả.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3>Hợp Đồng Metadata & Cache</h3>
+      <p>Cấu trúc <code>DynamicKSelection</code> rất chi tiết, bao gồm:</p>
+      <ul>
+        <li><code>data_hash</code>: Băm dữ liệu thô (shape + bytes).</li>
+        <li><code>cache_key</code>: Kết hợp dataset, cell, feature config, seed, dải K, metric và data hash.</li>
+        <li><code>candidate_scores</code>: Lưu lại toàn bộ lịch sử thử nghiệm K để phục vụ phân tích FP/FN sau này (AC9).</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>Đánh Giá Kiểm Thử</h2>
+    <table class="compact-table">
+      <thead>
+        <tr><th>Kịch bản test</th><th>Trạng thái</th><th>Ghi chú</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Silhouette trong dải K</td><td><span class="status low">Đạt</span></td><td>Xác minh K nằm trong [min_k, max_k].</td></tr>
+        <tr><td>Elbow logic</td><td><span class="status low">Đạt</span></td><td>Test với dữ liệu có cấu trúc cụm rõ ràng.</td></tr>
+        <tr><td>Sample cap</td><td><span class="status low">Đạt</span></td><td>Xác minh số mẫu thực dùng bị giới hạn bởi cap.</td></tr>
+        <tr><td>Fallback mẫu ít</td><td><span class="status low">Đạt</span></td><td>Trả về <code>selected_k</code> an toàn (min K hoặc clusters_per_cell).</td></tr>
+        <tr><td>Tính ổn định Cache Key</td><td><span class="status low">Đạt</span></td><td>Key không đổi khi chạy lại cùng tham số.</td></tr>
+      </tbody>
+    </table>
+    <p class="note">Cải thiện: Có thể bổ sung test case cho trường hợp <code>min_k == max_k</code> để đảm bảo hệ thống không thực hiện các vòng lặp tính toán vô ích.</p>
+  </section>
+
+  <section class="section">
+    <h2>Kết Luận</h2>
+    <p><strong>Trạng thái: Đạt (Passed with minor findings)</strong></p>
+    <p>Module <code>dynamic_k.py</code> đã sẵn sàng để tích hợp vào luồng huấn luyện trong task-05. Các finding về tính nhạy cảm của hash dữ liệu nên được lưu ý nếu quy trình training có bước xáo trộn dữ liệu không cố định.</p>
+    <ul>
+      <li><strong>Tương thích UTF-8:</strong> Đạt. Code không chứa hardcoded string tiếng Việt thiếu encoding.</li>
+      <li><strong>Đúng vai trò:</strong> Đạt. Executor chỉ làm helper, không phá vỡ logic train hiện tại của baseline.</li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>
