@@ -16,3 +16,5 @@
 | agents-output/gemini_3.1_flash_lite-run-coordination-v1.0.html | Đã chốt | Quyết định điều phối: Thay thế model gpt-5.5 bằng gemini-3-flash-preview cho các tác vụ executor do lệnh codex không khả dụng. |
 | agents-output/gemini_3_flash-executor-task-01-v1.0.html | Đã đọc | Báo cáo executor task-01: mở rộng schema cấu hình baseline/improved, threshold, Dynamic K, cell filtering, weighted rules, evaluation và no_validation_mode. |
 | agents-output/gemini_3_flash-review-executor-task-01-v1.0.html | Đã tạo | Báo cáo rà soát kết quả executor task-01: xác nhận schema cấu hình và tính tương thích ngược. |
+| agents-output/gemini_3_flash-executor-task-02-v1.0.html | Đã đọc | Báo cáo executor task-02: triển khai threshold percentile/sigma/adaptive và metadata threshold cho huấn luyện theo cell; đã sửa finding thấp F1 sau review. |
+| agents-output/gemini_3_flash-review-executor-task-02-v1.0.html | Đã tạo | Báo cáo review executor task-02: rà soát threshold strategies, metadata, test và tương thích scoring. |

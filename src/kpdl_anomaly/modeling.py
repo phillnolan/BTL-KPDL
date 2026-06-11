@@ -32,6 +32,7 @@ def train_per_cell(
     stats_by_cell: dict[str, dict[str, Any]] = {}
     num_models_trained = 0
     num_fallback_cells = 0
+    threshold_source = "no_validation_default" if config.no_validation_mode else "config"
 
     for cell_id in sorted(cell_ids):
         samples = features_by_cell.get(cell_id, [])
@@ -52,13 +53,13 @@ def train_per_cell(
             }
 
         if sample_count < config.min_samples_per_cell:
-            thresholds[cell_id] = _fallback_threshold(cell_id, sample_count, "insufficient_samples")
+            thresholds[cell_id] = _fallback_threshold(cell_id, sample_count, "insufficient_samples", config)
             num_fallback_cells += 1
             continue
 
         n_clusters = min(config.clusters_per_cell, sample_count)
         if n_clusters <= 0:
-            thresholds[cell_id] = _fallback_threshold(cell_id, sample_count, "insufficient_samples")
+            thresholds[cell_id] = _fallback_threshold(cell_id, sample_count, "insufficient_samples", config)
             num_fallback_cells += 1
             continue
 
@@ -81,6 +82,11 @@ def train_per_cell(
             nearest_distances,
             percentile=config.threshold_percentile,
             threshold_floor=config.threshold_floor,
+            strategy=config.threshold.strategy,
+            sigma_k=config.threshold.sigma_k,
+            adaptive_factor=config.threshold.adaptive_factor,
+            min_samples_for_adaptive=config.threshold.min_samples_for_adaptive,
+            parameter_source=threshold_source,
         )
         threshold_stats.update(
             {
@@ -109,7 +115,7 @@ def train_per_cell(
     )
 
 
-def _fallback_threshold(cell_id: str, sample_count: int, status: str) -> dict[str, Any]:
+def _fallback_threshold(cell_id: str, sample_count: int, status: str, config: AnomalyConfig) -> dict[str, Any]:
     return {
         "cell_id": cell_id,
         "model_status": status,
@@ -120,5 +126,16 @@ def _fallback_threshold(cell_id: str, sample_count: int, status: str) -> dict[st
         "distance_std": 0.0,
         "distance_p95": 0.0,
         "distance_p99": 0.0,
+        "base_threshold": 0.0,
+        "final_threshold": 0.0,
         "threshold": 0.0,
+        "threshold_strategy": config.threshold.strategy,
+        "threshold_source": "fallback",
+        "threshold_percentile": config.threshold.percentile,
+        "sigma_k": config.threshold.sigma_k,
+        "adaptive_factor": config.threshold.adaptive_factor,
+        "adaptive_applied": False,
+        "min_samples_for_adaptive": config.threshold.min_samples_for_adaptive,
+        "threshold_floor": config.threshold_floor,
+        "num_threshold_samples": sample_count,
     }

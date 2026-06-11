@@ -93,6 +93,11 @@ def run_train(
         "num_fallback_cells": training.num_fallback_cells,
         "clusters_per_cell": config.clusters_per_cell,
         "threshold_percentile": config.threshold_percentile,
+        "threshold_strategy": config.threshold.strategy,
+        "threshold_sigma_k": config.threshold.sigma_k,
+        "threshold_adaptive_factor": config.threshold.adaptive_factor,
+        "threshold_min_samples_for_adaptive": config.threshold.min_samples_for_adaptive,
+        "threshold_source": "no_validation_default" if config.no_validation_mode else "config",
         "threshold_floor": config.threshold_floor,
         "train_feature_path": str(config.train_feature_path),
         "grid_path": str(config.grid_path),
@@ -112,6 +117,12 @@ def run_train(
     thresholds_payload = {
         "schema_version": SCHEMA_VERSION,
         "threshold_percentile": config.threshold_percentile,
+        "threshold_strategy": config.threshold.strategy,
+        "threshold_sigma_k": config.threshold.sigma_k,
+        "threshold_adaptive_factor": config.threshold.adaptive_factor,
+        "threshold_min_samples_for_adaptive": config.threshold.min_samples_for_adaptive,
+        "threshold_source": "no_validation_default" if config.no_validation_mode else "config",
+        "threshold_floor": config.threshold_floor,
         "cells": training.thresholds,
     }
     feature_stats_payload = dict(training.feature_stats)

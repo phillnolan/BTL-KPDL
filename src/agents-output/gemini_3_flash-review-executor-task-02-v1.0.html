@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <title>Báo Cáo Review: Executor Task-02 v1.0</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="report.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Báo Cáo Review: Executor Task-02 v1.0</h1>
+    <p>Rà soát kết quả triển khai chiến lược threshold (percentile, sigma, adaptive) và metadata huấn luyện.</p>
+    <div class="metadata" aria-label="Metadata">
+      <div class="meta-item"><strong>Artifact ID</strong>gemini_3_flash-review-executor-task-02-v1.0</div>
+      <div class="meta-item"><strong>Model</strong>gemini-3-flash-preview</div>
+      <div class="meta-item"><strong>Vai trò agent</strong>review-agent</div>
+      <div class="meta-item"><strong>Trạng thái người đọc</strong>Chưa đọc</div>
+      <div class="meta-item"><strong>Nguồn đã đọc</strong>agents-output/gemini_3_flash-executor-task-02-v1.0.html; kpdl_anomaly/config.py; kpdl_anomaly/thresholds.py; kpdl_anomaly/modeling.py; kpdl_anomaly/train.py; tests/test_thresholds.py</div>
+      <div class="meta-item"><strong>Output path</strong>agents-output/gemini_3_flash-review-executor-task-02-v1.0.html</div>
+    </div>
+  </header>
+
+  <section class="summary">
+    <h2>Kết Luận Tổng Quan</h2>
+    <p>Kết quả executor <code>task-02</code> đạt chất lượng tốt, tuân thủ đúng kiến trúc đề xuất và các tiêu chí chấp nhận (AC). Logic tính ngưỡng được tách bạch trong <code>summarize_distances</code>, hỗ trợ đầy đủ 3 chiến lược (percentile, sigma, adaptive) và xử lý tốt metadata cho cả trường hợp huấn luyện thành công lẫn fallback.</p>
+    <p>Việc duy trì trường <code>threshold</code> bên cạnh các trường metadata mới đảm bảo tính tương thích ngược hoàn hảo với module scoring hiện tại. Hệ thống unit test trong <code>tests/test_thresholds.py</code> bao phủ đủ các edge case về số lượng mẫu thấp và floor threshold.</p>
+  </section>
+
+  <section class="section">
+    <h2>Danh Sách Finding</h2>
+    
+    <div class="note finding-low">
+      <h3>1. Gán cứng adaptive_factor khi distances trống (Thấp)</h3>
+      <p><strong>Vị trí:</strong> <code>kpdl_anomaly/thresholds.py</code>, hàm <code>summarize_distances</code> (dòng 29).</p>
+      <p><strong>Mô tả:</strong> Khi mảng <code>distances</code> trống, <code>adaptive_factor</code> được gán cứng là <code>1.0</code> thay vì lấy từ tham số truyền vào. Mặc dù thực tế cell không có mẫu thì ngưỡng bằng 0 là an toàn, nhưng metadata này không phản ánh đúng cấu hình mong muốn (ví dụ 1.2 trong preset improved), có thể gây nhầm lẫn khi phân tích dấu vết (traceability).</p>
+    </div>
+
+    <div class="note finding-low">
+      <h3>2. Trùng lặp logic xác định threshold_source (Thấp)</h3>
+      <p><strong>Vị trí:</strong> <code>kpdl_anomaly/modeling.py</code> và <code>kpdl_anomaly/train.py</code>.</p>
+      <p><strong>Mô tả:</strong> Biến <code>threshold_source</code> ("config" hoặc "no_validation_default") được tính toán độc lập ở cả <code>train_per_cell</code> và <code>run_train</code> (để ghi manifest). Khi triển khai <code>task-03</code> (calibration), nếu logic xác định nguồn thay đổi (ví dụ có thêm "calibration"), người phát triển phải nhớ cập nhật cả hai nơi. Nên cân nhắc lấy source trực tiếp từ kết quả huấn luyện để đảm bảo tính nhất quán duy nhất (Single Source of Truth).</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>Đánh Giá Chi Tiết Theo Tiêu Chí</h2>
+    <table class="compact-table">
+      <thead>
+        <tr>
+          <th>Tiêu chí (AC)</th>
+          <th>Trạng thái</th>
+          <th>Nhận xét kỹ thuật</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Chiến lược Sigma</td>
+          <td><span class="status low">Vượt</span></td>
+          <td>Sử dụng công thức <code>mean + sigma_k * std</code> chuẩn xác. Có gán kiểu <code>float()</code> tường minh cho metadata JSON.</td>
+        </tr>
+        <tr>
+          <td>Chiến lược Adaptive</td>
+          <td><span class="status low">Đạt</span></td>
+          <td>Kiểm tra <code>sample_count < min_samples_for_adaptive</code> chính xác. Áp dụng factor vào base threshold trước khi so sánh với floor.</td>
+        </tr>
+        <tr>
+          <td>Metadata Threshold (AC2)</td>
+          <td><span class="status low">Đạt</span></td>
+          <td>Metadata phong phú: <code>base_threshold</code>, <code>final_threshold</code>, <code>adaptive_applied</code>, v.v. giúp giải thích rõ tại sao một ngưỡng được chọn.</td>
+        </tr>
+        <tr>
+          <td>Tương thích ngược</td>
+          <td><span class="status low">Đạt</span></td>
+          <td>Giữ trường <code>threshold</code> kiểu scalar. Schema config cũ vẫn load được nhờ logic merge linh hoạt trong <code>config.py</code>.</td>
+        </tr>
+        <tr>
+          <td>Độ phủ Test</td>
+          <td><span class="status low">Đạt</span></td>
+          <td><code>test_thresholds.py</code> kiểm tra tốt cả unit logic lẫn tích hợp qua <code>train_per_cell</code>.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="section">
+    <h2>Rủi Ro Và Test Gap</h2>
+    <ul>
+      <li><strong>Rủi ro Calibration:</strong> Như executor đã nêu, hiện tại <code>threshold_source</code> chỉ mới hỗ trợ config/default. Blocker thực sự nằm ở <code>task-03</code> để đưa dữ liệu validation thực tế vào tính ngưỡng.</li>
+      <li><strong>Hiệu năng ghi JSON:</strong> File <code>thresholds.json</code> và <code>feature_stats.json</code> ghi metadata cho mọi cell. Với lưới cực lớn (ví dụ 100x100), dung lượng file có thể tăng nhanh. Hiện tại với mức độ grid hiện có thì chưa đáng lo ngại.</li>
+      <li><strong>Xác minh UTF-8:</strong> Đã kiểm tra code, các comment tiếng Việt và string metadata (như "trained", "fallback") được xử lý đúng chuẩn UTF-8, không có mojibake.</li>
+    </ul>
+  </section>
+
+  <section class="summary">
+    <h2>Đề Xuất Hành Động</h2>
+    <ul>
+      <li><strong>Duyệt Task-02:</strong> Các finding chỉ ở mức thấp, không gây sai lệch kết quả hoặc lỗi runtime. Có thể chuyển sang <code>task-03</code> ngay.</li>
+      <li><strong>Lưu ý cho Task-03:</strong> Khi triển khai calibration, cần refactor lại cách truyền <code>threshold_source</code> từ module calibration vào modeling để tránh lặp logic như finding 2.</li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>

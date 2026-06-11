@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Executor Task 02 v1.0</title>
+  <link rel="stylesheet" href="report.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Executor Task 02 v1.0</h1>
+    <p>Triển khai chiến lược threshold percentile, sigma và adaptive kèm metadata cho huấn luyện theo cell.</p>
+    <div class="metadata" aria-label="Metadata">
+      <div class="meta-item"><strong>Artifact ID</strong>gemini_3_flash-executor-task-02-v1.0</div>
+      <div class="meta-item"><strong>Model</strong>Codex local execution theo chỉ đạo người dùng; output path giữ prefix gemini_3_flash</div>
+      <div class="meta-item"><strong>Vai trò agent</strong>executor-agent</div>
+      <div class="meta-item"><strong>Trạng thái người đọc</strong>Chưa đọc</div>
+      <div class="meta-item"><strong>Mã task</strong>task-02</div>
+      <div class="meta-item"><strong>Output path</strong>agents-output/gemini_3_flash-executor-task-02-v1.0.html</div>
+    </div>
+  </header>
+
+  <section class="summary">
+    <h2>Kết Quả Chính</h2>
+    <p>Đã mở rộng threshold training từ percentile-only sang ba strategy: <code>percentile</code>, <code>sigma</code> và <code>adaptive</code>. Trường <code>threshold</code> cũ vẫn được giữ để scoring hiện tại tiếp tục hoạt động.</p>
+    <p>Metadata threshold mỗi cell hiện ghi rõ strategy, source, percentile, sigma_k, adaptive factor, sample count, base threshold và final threshold.</p>
+  </section>
+
+  <section class="section">
+    <h2>Nguồn Đã Đọc</h2>
+    <ul>
+      <li><code>agents-output/index.md</code></li>
+      <li><code>.agents/references/common-agent-rules.md</code></li>
+      <li><code>agents-output/report.css</code></li>
+      <li><code>agents-output/gpt_5.5-task-v1.0.html</code>, vùng task-02</li>
+      <li><code>kpdl_anomaly/config.py</code>, <code>kpdl_anomaly/thresholds.py</code>, <code>kpdl_anomaly/modeling.py</code>, <code>kpdl_anomaly/train.py</code></li>
+    </ul>
+  </section>
+
+  <section class="section">
+    <h2>File Đã Chạm</h2>
+    <table class="compact-table">
+      <thead>
+        <tr><th>File</th><th>Thay đổi</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>kpdl_anomaly/thresholds.py</code></td><td>Thêm strategy percentile/sigma/adaptive, threshold floor sau strategy và metadata threshold.</td></tr>
+        <tr><td><code>kpdl_anomaly/modeling.py</code></td><td>Truyền cấu hình threshold vào helper, ghi metadata cho trained/fallback cells.</td></tr>
+        <tr><td><code>kpdl_anomaly/train.py</code></td><td>Ghi threshold strategy/source/config vào manifest và <code>thresholds.json</code>.</td></tr>
+        <tr><td><code>tests/test_thresholds.py</code></td><td>Thêm unit/integration test cho percentile, sigma, adaptive, threshold floor và metadata từ <code>train_per_cell</code>.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="section">
+    <h2>Chi Tiết Thực Thi</h2>
+    <ul>
+      <li><code>summarize_distances</code> mặc định vẫn là percentile để tương thích với call site cũ.</li>
+      <li><code>sigma</code> dùng công thức <code>mean + sigma_k * std</code>.</li>
+      <li><code>adaptive</code> dùng percentile làm base và nhân <code>adaptive_factor</code> khi <code>num_threshold_samples &lt; min_samples_for_adaptive</code>.</li>
+      <li><code>threshold_floor</code> được áp dụng sau khi tính base/adaptive để bảo đảm floor cuối cùng.</li>
+      <li>Metadata cell gồm <code>num_threshold_samples</code>, <code>threshold_strategy</code>, <code>threshold_source</code>, <code>threshold_percentile</code>, <code>sigma_k</code>, <code>adaptive_factor</code>, <code>adaptive_applied</code>, <code>base_threshold</code>, <code>final_threshold</code> và <code>threshold</code>.</li>
+    </ul>
+  </section>
+
+  <section class="section">
+    <h2>Lệnh Đã Chạy</h2>
+    <table class="compact-table">
+      <thead>
+        <tr><th>Lệnh</th><th>Kết quả</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>python -m unittest discover -s tests -v</code></td><td>Pass: 9 test OK.</td></tr>
+        <tr><td><code>python -m py_compile kpdl_anomaly/config.py kpdl_anomaly/thresholds.py kpdl_anomaly/modeling.py kpdl_anomaly/train.py tests/test_anomaly_config.py tests/test_thresholds.py</code></td><td>Pass: không lỗi cú pháp.</td></tr>
+        <tr><td>Smoke load toàn bộ YAML trong <code>configs/</code></td><td>Pass: các YAML hiện có vẫn dùng baseline percentile 99.</td></tr>
+        <tr><td>UTF-8 scan các file đã chạm</td><td>Pass: không thấy mẫu mojibake phổ biến hoặc ký tự thay thế Unicode.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="section">
+    <h2>Tiêu Chí Hoàn Thành</h2>
+    <table class="compact-table">
+      <thead>
+        <tr><th>AC</th><th>Trạng thái</th><th>Bằng chứng</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Percentile 99/99.5</td><td><span class="status low">Đạt</span></td><td>Test percentile và smoke YAML baseline.</td></tr>
+        <tr><td>Sigma threshold</td><td><span class="status low">Đạt</span></td><td>Test công thức <code>mean + sigma_k * std</code>.</td></tr>
+        <tr><td>Adaptive factor</td><td><span class="status low">Đạt</span></td><td>Test adaptive factor cho sample count thấp.</td></tr>
+        <tr><td>Metadata AC2</td><td><span class="status low">Đạt</span></td><td>Test <code>train_per_cell</code> xác nhận metadata trained và fallback cell.</td></tr>
+        <tr><td>Tương thích scoring</td><td><span class="status low">Đạt</span></td><td>Trường <code>threshold</code> cũ vẫn tồn tại trong mỗi cell.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="note">
+    <h2>Review</h2>
+    <p>Đã review bằng <code>gemini-3-flash-preview</code>. Review có 2 finding thấp: F1 về metadata <code>adaptive_factor</code> khi distances trống/fallback và F2 về trùng logic <code>threshold_source</code> cho task-03. F1 đã được sửa trong task này; F2 được ghi nhận để xử lý khi triển khai calibration ở task-03.</p>
+  </section>
+
+  <section class="section">
+    <h2>Rủi Ro Còn Lại</h2>
+    <ul>
+      <li>Task này chưa chọn threshold từ calibration split; <code>threshold_source</code> hiện là <code>config</code> hoặc <code>no_validation_default</code>. Calibration sẽ thuộc task-03.</li>
+      <li>Scoring vẫn chỉ dùng scalar <code>threshold</code>; các task giải thích/metadata sau có thể đọc thêm trường mới khi cần.</li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>
