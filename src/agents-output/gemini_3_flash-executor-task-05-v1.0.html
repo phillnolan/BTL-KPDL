@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Executor Task 05 v1.0</title>
+  <link rel="stylesheet" href="report.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Executor Task 05 v1.0</h1>
+    <p>Tích hợp Dynamic K vào huấn luyện MiniBatchKMeans, model metadata và regression baseline.</p>
+    <div class="metadata" aria-label="Metadata">
+      <div class="meta-item"><strong>Artifact ID</strong>gemini_3_flash-executor-task-05-v1.0</div>
+      <div class="meta-item"><strong>Model</strong>Codex local execution theo chỉ đạo người dùng; output path giữ prefix gemini_3_flash</div>
+      <div class="meta-item"><strong>Vai trò agent</strong>executor-agent</div>
+      <div class="meta-item"><strong>Trạng thái người đọc</strong>Chưa đọc</div>
+      <div class="meta-item"><strong>Mã task</strong>task-05</div>
+      <div class="meta-item"><strong>Output path</strong>agents-output/gemini_3_flash-executor-task-05-v1.0.html</div>
+    </div>
+  </header>
+
+  <section class="summary">
+    <h2>Kết Quả Chính</h2>
+    <p>Đã nối <code>select_dynamic_k</code> vào <code>train_per_cell</code>: cell đủ mẫu được scale feature, chọn K trong cùng không gian scaled feature, rồi fit MiniBatchKMeans bằng <code>selected_k</code>.</p>
+    <p>Baseline fixed K vẫn đi qua trạng thái <code>k_selection_status=disabled</code>, dùng <code>clusters_per_cell</code> như trước và ghi <code>cache_status=not_applicable</code>.</p>
+    <p>Manifest, <code>thresholds.json</code>, <code>feature_stats.json</code> và public summary đã có summary Dynamic K để audit selected K, metric, sample count, cache status và fallback reason.</p>
+  </section>
+
+  <section class="section">
+    <h2>Nguồn Đã Đọc</h2>
+    <ul>
+      <li><code>agents-output/index.md</code></li>
+      <li><code>.agents/references/common-agent-rules.md</code></li>
+      <li><code>agents-output/report.css</code></li>
+      <li><code>agents-output/gpt_5.5-task-v1.0.html</code>, vùng task-05</li>
+      <li><code>agents-output/gemini_3_flash-executor-task-02-v1.0.html</code> và <code>agents-output/gemini_3_flash-executor-task-04-v1.0.html</code></li>
+      <li><code>kpdl_anomaly/modeling.py</code>, <code>kpdl_anomaly/train.py</code>, <code>kpdl_anomaly/io.py</code>, <code>kpdl_anomaly/dynamic_k.py</code></li>
+      <li>Các test hiện có trong <code>tests/</code></li>
+    </ul>
+  </section>
+
+  <section class="section">
+    <h2>File Đã Chạm</h2>
+    <table class="compact-table">
+      <thead>
+        <tr><th>File</th><th>Thay đổi</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>kpdl_anomaly/modeling.py</code></td><td>Tích hợp Dynamic K vào train từng cell, thêm metadata K theo cell, fallback not-run cho cell thiếu mẫu và summary K toàn lượt train.</td></tr>
+        <tr><td><code>kpdl_anomaly/train.py</code></td><td>Ghi summary Dynamic K vào manifest, thresholds payload, return value và public summary CLI.</td></tr>
+        <tr><td><code>kpdl_anomaly/dynamic_k.py</code></td><td>Sau review, đồng bộ cache status khi Dynamic K bị tắt thành <code>not_applicable</code> ngay từ helper.</td></tr>
+        <tr><td><code>tests/test_modeling_dynamic_k.py</code></td><td>Thêm test integration cho fixed K, Dynamic K, fallback metadata và smoke <code>run_train</code> cho fixed/dynamic payload.</td></tr>
+        <tr><td><code>tests/test_dynamic_k.py</code></td><td>Sau review, thêm test contract cho mode Dynamic K disabled.</td></tr>
+        <tr><td><code>agents-output/prompts/boss-to-gemini_3_flash-executor-task-05-v1.0.md</code></td><td>Prompt bàn giao task-05 theo quy trình agent.</td></tr>
+        <tr><td><code>agents-output/gemini_3_flash-executor-task-05-v1.0.html</code></td><td>Báo cáo executor task-05.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="section">
+    <h2>Chi Tiết Thực Thi</h2>
+    <ul>
+      <li>Dynamic K được chọn sau <code>StandardScaler.fit_transform</code> để metric Silhouette/Elbow khớp với không gian KMeans thật sự train.</li>
+      <li>Metadata theo cell gồm <code>selected_k</code>, <code>k_selection_status</code>, <code>k_selection_metric</code>, <code>k_sample_count</code>, <code>k_sample_count_used</code>, <code>k_cache_status</code>, <code>k_fallback_reason</code>, <code>k_candidate_scores</code>, <code>k_cache_key</code> và <code>k_data_hash</code>.</li>
+      <li>Cell thiếu mẫu không chạy K selection cho mục đích train; output chỉ hash/build cache key nhẹ, ghi <code>k_selection_status=not_trained</code> và reason <code>insufficient_samples_for_training</code>.</li>
+      <li>Baseline fixed K không bị coi là fallback lỗi; output ghi <code>dynamic_k_enabled=false</code>, <code>k_selection_status=disabled</code>, <code>k_cache_status=not_applicable</code>.</li>
+      <li>Summary K toàn lượt train ghi status counts, cache status counts, selected K min/max/list và fallback reasons.</li>
+    </ul>
+  </section>
+
+  <section class="section">
+    <h2>Lệnh Đã Chạy</h2>
+    <table class="compact-table">
+      <thead>
+        <tr><th>Lệnh</th><th>Kết quả</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>python -m unittest tests.test_modeling_dynamic_k -v</code></td><td>Pass: 5 test OK.</td></tr>
+        <tr><td><code>python -m py_compile kpdl_anomaly/modeling.py kpdl_anomaly/train.py tests/test_modeling_dynamic_k.py</code></td><td>Pass: không lỗi cú pháp.</td></tr>
+        <tr><td><code>python -m unittest tests.test_modeling_dynamic_k tests.test_thresholds -v</code></td><td>Pass: 11 test OK.</td></tr>
+        <tr><td><code>python -m unittest discover -s tests -v</code></td><td>Pass: 28 test OK.</td></tr>
+        <tr><td><code>python -m unittest tests.test_dynamic_k tests.test_modeling_dynamic_k -v</code></td><td>Pass sau review: 13 test OK.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="section">
+    <h2>Tiêu Chí Hoàn Thành</h2>
+    <table class="compact-table">
+      <thead>
+        <tr><th>Tiêu chí</th><th>Trạng thái</th><th>Bằng chứng</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Dynamic K gắn vào MiniBatchKMeans</td><td><span class="status low">Đạt</span></td><td><code>train_per_cell</code> dùng <code>select_dynamic_k</code> và fit model bằng <code>selected_k</code>.</td></tr>
+        <tr><td>Baseline fixed K giữ được</td><td><span class="status low">Đạt</span></td><td>Test fixed K assert <code>num_clusters=selected_k=clusters_per_cell</code> và status disabled.</td></tr>
+        <tr><td>Metadata K theo cell</td><td><span class="status low">Đạt</span></td><td>Test Dynamic K assert metric, sample count, cache status, fallback reason và candidate scores.</td></tr>
+        <tr><td>Metadata persistence</td><td><span class="status low">Đạt</span></td><td>Smoke <code>run_train</code> đọc lại <code>thresholds.json</code> và manifest cho fixed/dynamic K.</td></tr>
+        <tr><td>Regression test</td><td><span class="status low">Đạt</span></td><td>Toàn bộ 28 unit test pass.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="section">
+    <h2>Review Và Điều Chỉnh</h2>
+    <p>Review <code>gemini_3_flash-review-executor-task-05-v1.0.html</code> duyệt task với 3 finding thấp. Đã xử lý finding về đồng bộ <code>k_cache_status</code> trong helper Dynamic K và tối ưu <code>_k_not_run_metadata</code> để không chạy scoring chọn K cho cell thiếu mẫu. Finding về kích thước <code>k_candidate_scores</code> được giữ nguyên có chủ đích vì giai đoạn hiện tại ưu tiên audit nghiên cứu.</p>
+  </section>
+
+  <section class="section">
+    <h2>Rủi Ro Còn Lại</h2>
+    <ul>
+      <li>Dynamic K hiện có cache key và cache status metadata nhưng chưa đọc/ghi persistent cache; đây là phần có thể mở rộng sau nếu dataset lớn cần reuse across runs.</li>
+      <li>Không thêm timeout cứng quanh selection; chi phí hiện được kiểm soát bằng sample cap và dải K cấu hình.</li>
+    </ul>
+  </section>
+
+  <section class="note">
+    <h2>Phần Chưa Xác Minh</h2>
+    <p>Chưa chạy trên dataset thật vì task yêu cầu smoke/unit integration nhỏ; không có blocker kỹ thuật sau test hiện tại.</p>
+  </section>
+</main>
+</body>
+</html>

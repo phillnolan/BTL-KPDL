@@ -22,3 +22,5 @@
 | agents-output/gemini_3_flash-review-executor-task-03-v1.0.html | Đã tạo | Báo cáo review executor task-03: rà soát calibration split, no_validation fallback, metadata train và test. |
 | agents-output/gemini_3_flash-executor-task-04-v1.0.html | Đã đọc | Báo cáo executor task-04: thêm helper Dynamic K selection với Silhouette/Elbow, sample cap, cache key và fallback metadata; đã sửa finding cache key sau review. |
 | agents-output/gemini_3_flash-review-executor-task-04-v1.0.html | Đã tạo | Báo cáo review executor task-04: rà soát Dynamic K selection, sample cap, cache key, fallback và test. |
+| agents-output/gemini_3_flash-executor-task-05-v1.0.html | Đã đọc | Báo cáo executor task-05: tích hợp Dynamic K vào train/model metadata, giữ baseline fixed K, thêm smoke test fixed/dynamic K và xử lý finding thấp sau review. |
+| agents-output/gemini_3_flash-review-executor-task-05-v1.0.html | Đã tạo | Báo cáo review executor task-05: duyệt tích hợp Dynamic K vào train/model metadata; có 3 finding thấp, 2 finding đã được xử lý ngay. |

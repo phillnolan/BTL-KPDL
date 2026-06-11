@@ -123,6 +123,17 @@ class DynamicKTest(unittest.TestCase):
         self.assertEqual(result.status, "fallback")
         self.assertEqual(result.fallback_reason, "metric_not_feasible")
 
+    def test_disabled_dynamic_k_has_not_applicable_cache_status(self) -> None:
+        config = _load_config(metric="silhouette", sample_cap=10, min_k=2, max_k=4, dynamic_enabled=False)
+        values = _clustered_values(rows_per_cluster=4)
+
+        result = select_dynamic_k(values, config, cell_id="0")
+
+        self.assertEqual(result.status, "disabled")
+        self.assertEqual(result.selected_k, 5)
+        self.assertEqual(result.cache_status, "not_applicable")
+        self.assertIsNone(result.fallback_reason)
+
 
 def _clustered_values(rows_per_cluster: int = 12) -> np.ndarray:
     rng = np.random.default_rng(10)
@@ -137,6 +148,7 @@ def _load_config(
     min_k: int,
     max_k: int,
     clusters_per_cell: int = 5,
+    dynamic_enabled: bool = True,
 ):
     raw = {
         "preset": "improved",
@@ -157,7 +169,7 @@ def _load_config(
         "model": {
             "clusters_per_cell": clusters_per_cell,
             "dynamic_k": {
-                "enabled": True,
+                "enabled": dynamic_enabled,
                 "min_k": min_k,
                 "max_k": max_k,
                 "selection_metric": metric,

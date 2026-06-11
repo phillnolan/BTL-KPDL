@@ -238,6 +238,8 @@ def _fallback_selection(
     selected_k = min(config.clusters_per_cell, sample_count) if sample_count > 0 else 0
     if selected_k > 0:
         selected_k = max(1, selected_k)
+    cache_status = "not_applicable" if status == "disabled" else "miss"
+    fallback_reason = None if status == "disabled" else reason
     return DynamicKSelection(
         selected_k=selected_k,
         status=status,
@@ -250,7 +252,7 @@ def _fallback_selection(
         min_k=config.dynamic_k.min_k,
         max_k=config.dynamic_k.max_k,
         cache_key=cache_key,
-        cache_status="miss",
+        cache_status=cache_status,
         data_hash=data_hash,
-        fallback_reason=reason,
+        fallback_reason=fallback_reason,
     )

@@ -103,6 +103,7 @@ def run_train(
         "num_models_trained": training.num_models_trained,
         "num_fallback_cells": training.num_fallback_cells,
         "clusters_per_cell": config.clusters_per_cell,
+        "dynamic_k": training.k_selection_summary,
         "threshold_percentile": config.threshold_percentile,
         "threshold_strategy": config.threshold.strategy,
         "threshold_sigma_k": config.threshold.sigma_k,
@@ -139,6 +140,7 @@ def run_train(
         "threshold_min_samples_for_adaptive": config.threshold.min_samples_for_adaptive,
         "threshold_source": threshold_source,
         "threshold_floor": config.threshold_floor,
+        "dynamic_k": training.k_selection_summary,
         "cells": training.thresholds,
     }
     feature_stats_payload = dict(training.feature_stats)
@@ -162,6 +164,7 @@ def run_train(
         "dataset": config.dataset,
         "model_dir": str(model_dir),
         "manifest": manifest,
+        "dynamic_k": training.k_selection_summary,
         "thresholds_path": str(model_dir / "thresholds.json"),
         "feature_stats_path": str(model_dir / "feature_stats.json"),
         "calibration_split_path": str(model_dir / "calibration_split.json"),
@@ -187,5 +190,6 @@ def _public_summary(summary: dict[str, Any]) -> dict[str, Any]:
         "train_rows_loaded": manifest["train_rows_loaded"],
         "calibration_rows_loaded": manifest.get("calibration_rows_loaded", 0),
         "effective_no_validation_mode": manifest.get("effective_no_validation_mode", False),
+        "dynamic_k": manifest.get("dynamic_k", {}),
         "warnings": manifest["warnings"],
     }
