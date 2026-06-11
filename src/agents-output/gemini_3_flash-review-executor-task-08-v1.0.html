@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Review Executor Task-08 v1.0</title>
+  <link rel="stylesheet" href="report.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Review Executor Task-08 v1.0</h1>
+    <p>Rà soát kết quả triển khai weighted association rules metadata và rule scoring.</p>
+    <div class="metadata" aria-label="Metadata">
+      <div class="meta-item"><strong>Artifact ID</strong>gemini_3_flash-review-executor-task-08-v1.0</div>
+      <div class="meta-item"><strong>Model</strong>gemini-3-flash-preview</div>
+      <div class="meta-item"><strong>Vai trò agent</strong>review-agent</div>
+      <div class="meta-item"><strong>Trạng thái người đọc</strong>Chưa đọc</div>
+      <div class="meta-item"><strong>Nguồn đã đọc</strong>README.md, agents-output/index.md, agents-output/gpt_5.5-task-v1.0.html, agents-output/gemini_3_flash-executor-task-08-v1.0.html, kpdl_anomaly/rule_scoring.py, kpdl_anomaly/rule_model.py, kpdl_anomaly/scoring.py, kpdl_anomaly/schema.py, tests/test_rule_scoring.py</div>
+      <div class="meta-item"><strong>Output path</strong>agents-output/gemini_3_flash-review-executor-task-08-v1.0.html</div>
+    </div>
+  </header>
+
+  <section class="summary">
+    <h2>Kết Quả Rà Soát</h2>
+    <p>Kết quả executor task-08 đạt chất lượng tốt, tuân thủ chặt chẽ PRD FR4/AC6 về Weighted Association Rules. Logic tính điểm đóng góp (contribution score) đã hỗ trợ đầy đủ các chế độ <code>confidence</code>, <code>support</code>, và <code>lift</code>. Hệ thống metadata trong manifest và báo cáo <code>selected_rules.md</code> được cập nhật nhất quán, giúp người dùng hiểu rõ nguồn gốc điểm bất thường.</p>
+    <p>Cấu trúc dữ liệu đầu ra (JSON contract) trong <code>cell_scores.csv</code> và <code>frame_scores.csv</code> đã sẵn sàng cho việc hợp nhất giải thích ở task-09. Các unit test bao phủ tốt các trường hợp biên như threshold và thay đổi trọng số.</p>
+  </section>
+
+  <section class="section">
+    <h2>Findings</h2>
+
+    <div class="note finding-low">
+      <h3>1. Hệ số chuẩn hóa Lift mang tính cố định (Magic Number)</h3>
+      <p><strong>Mức độ:</strong> Thấp</p>
+      <p>Trong hàm <code>_rule_contribution_score</code>, chế độ <code>lift</code> sử dụng <code>lift_factor = min(max(lift, 0.0) / 2.0, 1.0)</code>. Việc chia cho 2.0 để đưa Lift về dải [0, 1] là một lựa chọn thiết kế hợp lý (vì Lift thường > 1), nhưng con số này hiện được fix cứng trong code. Trong tương lai, nếu các luật có Lift rất cao (ví dụ > 10), hệ số này có thể làm bão hòa điểm đóng góp quá nhanh.</p>
+      <p><strong>Khuyến nghị:</strong> Cân nhắc đưa hệ số chuẩn hóa lift vào cấu hình hoặc ghi chú rõ trong logic giải thích nếu người dùng cần tinh chỉnh độ nhạy.</p>
+    </div>
+
+    <div class="note finding-low">
+      <h3>2. Độ phức tạp của JSON lồng nhau trong output</h3>
+      <p><strong>Mức độ:</strong> Thấp / Rủi ro downstream</p>
+      <p>Cột <code>cell_contributions</code> trong <code>frame_scores.csv</code> hiện chứa một JSON array, trong đó mỗi phần tử lại chứa <code>rule_contributions</code> là một JSON array khác. Việc "lồng trong lồng" này là hợp lệ về mặt kỹ thuật nhưng có thể gây khó khăn khi parse bằng các công cụ đơn giản như Excel/Pandas nếu không dùng parser JSON chuyên dụng.</p>
+      <p><strong>Khuyến nghị:</strong> Task-09 khi hợp nhất explanation nên đảm bảo format cuối cùng đủ phẳng (flat) hoặc có helper parser đi kèm trong evaluation module.</p>
+    </div>
+
+    <div class="note finding-low">
+      <h3>3. Reason text có thể trùng lặp thông tin</h3>
+      <p><strong>Mức độ:</strong> Thấp</p>
+      <p>Trường <code>reason</code> trong contribution hiện bao gồm cả text mô tả và chuỗi metric (support, confidence...). Vì thông tin metric đã có riêng trong các trường <code>support</code>, <code>confidence</code>, <code>lift</code> của cùng object đó, việc lặp lại trong <code>reason</code> làm tăng kích thước file output CSV một cách đáng kể khi có hàng triệu frame.</p>
+      <p><strong>Khuyến nghị:</strong> Nếu kích thước file trở thành vấn đề, có thể tối giản <code>reason</code> chỉ còn phần logic vi phạm (expected vs observed).</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>Đánh Giá Chi Tiết Theo Tiêu Chí</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Tiêu chí</th>
+          <th>Trạng thái</th>
+          <th>Ghi chú</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Tính contribution theo <code>weight_by</code></td>
+          <td><span class="status low">Đạt</span></td>
+          <td>Hỗ trợ confidence, support (conf * supp), lift (conf * normalized_lift).</td>
+        </tr>
+        <tr>
+          <td>Threshold filtering</td>
+          <td><span class="status low">Đạt</span></td>
+          <td>Lọc đúng <code>min_support</code>, <code>min_confidence</code>, <code>min_lift</code> trước khi tính điểm.</td>
+        </tr>
+        <tr>
+          <td>Tính nhất quán thứ tự</td>
+          <td><span class="status low">Đạt</span></td>
+          <td>Sắp xếp giảm dần theo <code>contribution_score</code>; lấy top 3 vi phạm nặng nhất.</td>
+        </tr>
+        <tr>
+          <td>JSON Contract (Task-09)</td>
+          <td><span class="status low">Đạt</span></td>
+          <td>Đầy đủ <code>rule_id</code>, <code>antecedent</code>, <code>consequent</code>, <code>missing</code> và các metrics.</td>
+        </tr>
+        <tr>
+          <td>Metadata Persistence</td>
+          <td><span class="status low">Đạt</span></td>
+          <td><code>rule_manifest.json</code> và <code>selected_rules.md</code> ghi nhận đúng mode.</td>
+        </tr>
+        <tr>
+          <td>Test Coverage</td>
+          <td><span class="status low">Đạt</span></td>
+          <td>4 test tập trung đúng vào trọng tâm logic scoring và threshold.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="section">
+    <h2>Phân Tích Code Liên Quan</h2>
+    <h3>Logic chuẩn hóa và tính điểm (rule_scoring.py):</h3>
+    <pre><code>def _rule_contribution_score(support: float, confidence: float, lift: float, weight_by: str) -> float:
+    lift_factor = min(max(lift, 0.0) / 2.0, 1.0)
+    if weight_by == "support":
+        score = confidence * support
+    elif weight_by == "lift":
+        score = confidence * lift_factor
+    else:
+        score = confidence
+    return float(np.clip(score, 0.0, 1.0))</code></pre>
+    <p>Hàm này đảm bảo điểm vi phạm luôn nằm trong dải [0, 1], phù hợp với schema điểm bất thường của toàn dự án.</p>
+
+    <h3>Thông tin giải thích vi phạm (rule_scoring.py):</h3>
+    <pre><code>def _violation_reason(rule, transaction, missing, contribution_score):
+    ...
+    observed = _observed_for_missing(transaction, missing)
+    if observed:
+        return f"rule {rule_id} expected {expected}..., but transaction has {observed}..."</code></pre>
+    <p>Việc bổ sung <code>observed_for_missing</code> là một điểm cộng lớn cho tính giải thích, giúp người dùng biết cụ thể giá trị thực tế (ví dụ: cluster khác) đã gây ra vi phạm luật.</p>
+  </section>
+
+  <section class="section">
+    <h2>Rủi Ro Và Test Gap Còn Lại</h2>
+    <ul>
+      <li><strong>Hiệu năng ghi file:</strong> Với việc lưu thêm danh sách JSON lồng nhau vào CSV, tốc độ I/O và dung lượng ổ đĩa sẽ tăng. Cần theo dõi ở các dataset lớn như UCSD Ped1.</li>
+      <li><strong>Test Gap:</strong> Chưa có test cho trường hợp <code>weight_by</code> nhận giá trị lạ (mặc dù code có default về confidence).</li>
+      <li><strong>Tương thích Evaluation:</strong> Task-10 cần được thông báo về cấu trúc <code>rule_contributions</code> để có thể tổng hợp báo cáo FP/FN Analysis chính xác.</li>
+    </ul>
+  </section>
+
+  <section class="summary">
+    <h2>Kết Luận</h2>
+    <p><strong class="status low">DUYỆT</strong> - Kết quả executor task-08 hoàn thành đúng và đủ yêu cầu. Các finding chỉ mang tính chất lưu ý cho các task tích hợp tiếp theo (Task-09, Task-10). Boss có thể tiếp tục chuyển sang Task-09.</p>
+  </section>
+</main>
+</body>
+</html>

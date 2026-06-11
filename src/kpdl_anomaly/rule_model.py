@@ -149,6 +149,7 @@ def train_rule_model(
         "min_support": config.rules.min_support,
         "min_confidence": config.rules.min_confidence,
         "min_lift": config.rules.min_lift,
+        "weight_by": config.rules.weight_by,
         "max_itemset_size": config.rules.max_itemset_size,
         "rare_support_floor": config.rules.rare_support_floor,
         "warnings": warnings,
@@ -265,6 +266,7 @@ def _write_selected_rules(path: Path, rules: list[dict[str, Any]], manifest: dic
         f"Dataset: `{manifest['dataset']}`",
         f"Transactions: `{manifest['num_transactions']}`",
         f"Filters: support >= `{manifest['min_support']}`, confidence >= `{manifest['min_confidence']}`, lift >= `{manifest['min_lift']}`",
+        f"Rule score weight mode: `{manifest.get('weight_by', 'confidence')}`",
         "",
     ]
     if not rules:

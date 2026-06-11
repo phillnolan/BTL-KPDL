@@ -11,6 +11,9 @@ from .io import read_json
 from .tokenization import row_to_tokens
 
 
+_RULE_WEIGHT_MODES = {"confidence", "support", "lift"}
+
+
 @dataclass(frozen=True)
 class RuleScore:
     tokens: list[str]
@@ -19,6 +22,7 @@ class RuleScore:
     rare_itemset_support: float
     rule_violation_score: float
     violated_rules: list[str]
+    rule_contributions: list[dict[str, Any]]
     reasons: list[str]
 
 
@@ -44,6 +48,9 @@ class RuleScorer:
         self.token_bins = token_bins
         self.rules = rules
         self.min_support = float(manifest.get("min_support", config.rules.min_support))
+        self.min_confidence = float(manifest.get("min_confidence", config.rules.min_confidence))
+        self.min_lift = float(manifest.get("min_lift", config.rules.min_lift))
+        self.weight_by = _rule_weight_mode(manifest.get("weight_by"), config.rules.weight_by)
         self.rare_itemset_size = config.rules.rare_itemset_size
         self.rare_score_cap = config.rules.rare_score_cap
         self.token_schema = dict(manifest.get("token_schema", {}))
@@ -63,7 +70,7 @@ class RuleScorer:
             include_direction_token=bool(self.token_schema.get("include_direction_token", False)),
         )
         rare_score, rare_itemset, rare_support, rare_reason = self._rare_score(tokens)
-        violation_score, violated_rules, violation_reasons = self._rule_violation_score(tokens)
+        violation_score, violated_rules, violation_reasons, rule_contributions = self._rule_violation_score(tokens)
         reasons = []
         if rare_reason:
             reasons.append(rare_reason)
@@ -75,6 +82,7 @@ class RuleScorer:
             rare_itemset_support=rare_support,
             rule_violation_score=violation_score,
             violated_rules=violated_rules,
+            rule_contributions=rule_contributions,
             reasons=reasons,
         )
 
@@ -108,7 +116,7 @@ class RuleScorer:
             )
         return float(np.clip(best_score, 0.0, 1.0)), best_itemset, float(best_support), reason
 
-    def _rule_violation_score(self, tokens: list[str]) -> tuple[float, list[str], list[str]]:
+    def _rule_violation_score(self, tokens: list[str]) -> tuple[float, list[str], list[str], list[dict[str, Any]]]:
         transaction = set(tokens)
         violations: list[dict[str, Any]] = []
         for rule in self.rules:
@@ -118,28 +126,81 @@ class RuleScorer:
                 continue
             if consequent.issubset(transaction):
                 continue
-            strength = float(rule.get("confidence", 0.0)) * min(float(rule.get("lift", 0.0)) / 2.0, 1.0)
-            strength = float(np.clip(strength, 0.0, 1.0))
+            support = _bounded_probability(rule.get("support", 0.0))
+            confidence = _bounded_probability(rule.get("confidence", 0.0))
+            lift = _nonnegative_float(rule.get("lift", 0.0))
+            if support < self.min_support or confidence < self.min_confidence or lift < self.min_lift:
+                continue
+            contribution_score = _rule_contribution_score(
+                support=support,
+                confidence=confidence,
+                lift=lift,
+                weight_by=self.weight_by,
+            )
             missing = sorted(consequent - transaction)
+            reason = _violation_reason(rule, transaction, missing, contribution_score)
             violations.append(
                 {
                     "rule_id": str(rule.get("rule_id", "")),
-                    "strength": strength,
                     "antecedent": sorted(antecedent),
+                    "consequent": sorted(consequent),
                     "missing": missing,
-                    "reason": _violation_reason(rule, transaction, missing),
+                    "support": support,
+                    "confidence": confidence,
+                    "lift": lift,
+                    "weight_by": self.weight_by,
+                    "contribution_score": contribution_score,
+                    "reason": reason,
                 }
             )
 
         if not violations:
-            return 0.0, [], []
-        violations.sort(key=lambda item: (-float(item["strength"]), item["rule_id"]))
+            return 0.0, [], [], []
+        violations.sort(key=lambda item: (-float(item["contribution_score"]), item["rule_id"]))
         top = violations[:3]
         return (
-            float(top[0]["strength"]),
+            float(top[0]["contribution_score"]),
             [str(item["rule_id"]) for item in top if item["rule_id"]],
             [str(item["reason"]) for item in top],
+            top,
         )
+
+
+def _rule_contribution_score(support: float, confidence: float, lift: float, weight_by: str) -> float:
+    lift_factor = min(max(lift, 0.0) / 2.0, 1.0)
+    if weight_by == "support":
+        score = confidence * support
+    elif weight_by == "lift":
+        score = confidence * lift_factor
+    else:
+        score = confidence
+    return float(np.clip(score, 0.0, 1.0))
+
+
+def _rule_weight_mode(value: Any, fallback: str) -> str:
+    normalized = str(value or fallback).lower()
+    if normalized in _RULE_WEIGHT_MODES:
+        return normalized
+    fallback_normalized = str(fallback).lower()
+    if fallback_normalized in _RULE_WEIGHT_MODES:
+        return fallback_normalized
+    return "confidence"
+
+
+def _bounded_probability(value: Any) -> float:
+    try:
+        parsed = float(value)
+    except (TypeError, ValueError):
+        parsed = 0.0
+    return float(np.clip(parsed, 0.0, 1.0))
+
+
+def _nonnegative_float(value: Any) -> float:
+    try:
+        parsed = float(value)
+    except (TypeError, ValueError):
+        parsed = 0.0
+    return max(parsed, 0.0)
 
 
 def load_rule_scorer(
@@ -213,13 +274,29 @@ def _rare_candidates(tokens: list[str], max_size: int) -> list[list[str]]:
     return candidates
 
 
-def _violation_reason(rule: dict[str, Any], transaction: set[str], missing: list[str]) -> str:
+def _violation_reason(
+    rule: dict[str, Any],
+    transaction: set[str],
+    missing: list[str],
+    contribution_score: float,
+) -> str:
     antecedent = ", ".join(str(item) for item in rule.get("antecedent", []))
     expected = ", ".join(missing)
+    metrics = (
+        "support={support:.4f}, confidence={confidence:.4f}, lift={lift:.4f}, contribution={contribution:.4f}".format(
+            support=_bounded_probability(rule.get("support", 0.0)),
+            confidence=_bounded_probability(rule.get("confidence", 0.0)),
+            lift=_nonnegative_float(rule.get("lift", 0.0)),
+            contribution=contribution_score,
+        )
+    )
     observed = _observed_for_missing(transaction, missing)
     if observed:
-        return f"rule {rule.get('rule_id')} expected {expected} for {{{antecedent}}}, but transaction has {observed}"
-    return f"rule {rule.get('rule_id')} expected {expected} for {{{antecedent}}}"
+        return (
+            f"rule {rule.get('rule_id')} expected {expected} for {{{antecedent}}}, "
+            f"but transaction has {observed} ({metrics})"
+        )
+    return f"rule {rule.get('rule_id')} expected {expected} for {{{antecedent}}} ({metrics})"
 
 
 def _observed_for_missing(transaction: set[str], missing: list[str]) -> str:

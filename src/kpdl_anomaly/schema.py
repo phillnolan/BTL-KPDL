@@ -51,6 +51,7 @@ RULE_SCORE_COLUMNS = [
     "rare_itemset_support",
     "rule_violation_score",
     "violated_rules",
+    "rule_contributions",
     "token_rule_reasons",
 ]
 

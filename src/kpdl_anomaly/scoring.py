@@ -151,6 +151,7 @@ def score_features(
                     "nearest_cluster": score["nearest_cluster"],
                     "rare_token_score": rule_score.rare_token_score,
                     "rule_violation_score": rule_score.rule_violation_score,
+                    "rule_contributions": rule_score.rule_contributions,
                     "token_rule_reasons": rule_score.reasons,
                 },
                 config.cell_filtering,
@@ -237,6 +238,7 @@ def _empty_rule_score() -> RuleScore:
         rare_itemset_support=0.0,
         rule_violation_score=0.0,
         violated_rules=[],
+        rule_contributions=[],
         reasons=[],
     )
 
@@ -249,6 +251,7 @@ def _rule_output_columns(rule_score: RuleScore) -> dict[str, str]:
         "rare_itemset_support": _fmt(rule_score.rare_itemset_support),
         "rule_violation_score": _fmt(rule_score.rule_violation_score),
         "violated_rules": json.dumps(rule_score.violated_rules, ensure_ascii=False),
+        "rule_contributions": json.dumps(rule_score.rule_contributions, ensure_ascii=False),
         "token_rule_reasons": json.dumps(rule_score.reasons, ensure_ascii=False),
     }
 
@@ -472,6 +475,7 @@ def _cell_contributions(top_entries: list[dict[str, Any]]) -> list[dict[str, Any
                 "component_score": float(entry.get("component_score", 0.0)),
                 "component_area": int(entry.get("component_area", 0)),
                 "component_status": str(entry.get("component_status", "")),
+                "rule_contributions": list(entry.get("rule_contributions", [])),
             }
         )
     return contributions
