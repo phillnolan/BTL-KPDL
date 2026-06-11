@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Executor Task 01 v1.0</title>
+  <link rel="stylesheet" href="report.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Executor Task 01 v1.0</h1>
+    <p>Mở rộng schema cấu hình cho threshold, Dynamic K, cell filtering, weighted rules, evaluation và no validation mode.</p>
+    <div class="metadata" aria-label="Metadata">
+      <div class="meta-item"><strong>Artifact ID</strong>gemini_3_flash-executor-task-01-v1.0</div>
+      <div class="meta-item"><strong>Model</strong>Codex local execution theo chỉ đạo người dùng; output path giữ prefix bàn giao gemini_3_flash</div>
+      <div class="meta-item"><strong>Vai trò agent</strong>executor-agent</div>
+      <div class="meta-item"><strong>Trạng thái người đọc</strong>Chưa đọc</div>
+      <div class="meta-item"><strong>Mã task</strong>task-01</div>
+      <div class="meta-item"><strong>Output path</strong>agents-output/gemini_3_flash-executor-task-01-v1.0.html</div>
+    </div>
+  </header>
+
+  <section class="summary">
+    <h2>Kết Quả Chính</h2>
+    <p>Đã cập nhật <code>kpdl_anomaly/config.py</code> để default tiếp tục là baseline cũ, đồng thời có contract cấu hình mới cho các task sau.</p>
+    <p>Baseline vẫn là Fixed K = 5, Top-K và Percentile 99. Preset <code>improved</code> bật threshold adaptive, Dynamic K, score-threshold filtering, weighted rule scoring và metadata evaluation guardrail.</p>
+  </section>
+
+  <section class="section">
+    <h2>Nguồn Đã Đọc</h2>
+    <ul>
+      <li><code>agents-output/index.md</code></li>
+      <li><code>.agents/references/common-agent-rules.md</code></li>
+      <li><code>agents-output/report.css</code></li>
+      <li><code>agents-output/gpt_5.5-prd-v1.1.html</code></li>
+      <li><code>agents-output/gpt_5.5-architecture-v1.0.html</code></li>
+      <li><code>agents-output/gpt_5.5-epic-v1.1.html</code></li>
+      <li><code>agents-output/gpt_5.5-task-v1.0.html</code></li>
+      <li><code>agents-output/gemini_3.1_flash_lite-run-coordination-v1.0.html</code></li>
+      <li><code>agents-output/prompts/boss-to-gemini_3_flash-executor-task-01-v1.0.md</code></li>
+      <li><code>kpdl_anomaly/config.py</code> và các YAML trong <code>configs/</code></li>
+    </ul>
+  </section>
+
+  <section class="section">
+    <h2>File Đã Chạm</h2>
+    <table class="compact-table">
+      <thead>
+        <tr><th>File</th><th>Thay đổi</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>kpdl_anomaly/config.py</code></td>
+          <td>Thêm preset baseline/improved, dataclass threshold/dynamic K/cell filtering/evaluation, field <code>no_validation_mode</code>, validation enum và tương thích legacy.</td>
+        </tr>
+        <tr>
+          <td><code>tests/test_anomaly_config.py</code></td>
+          <td>Thêm unit test cho baseline default, improved preset, legacy/CLI override và invalid schema.</td>
+        </tr>
+        <tr>
+          <td><code>agents-output/gemini_3_flash-executor-task-01-v1.0.html</code></td>
+          <td>Báo cáo executor task-01.</td>
+        </tr>
+        <tr>
+          <td><code>agents-output/index.md</code></td>
+          <td>Cập nhật chỉ mục artifact executor.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="section">
+    <h2>Chi Tiết Thực Thi</h2>
+    <ul>
+      <li>Thêm <code>ThresholdConfig</code> với strategy <code>percentile</code>, <code>sigma</code>, <code>adaptive</code>, percentile, sigma_k, adaptive_factor và min_samples_for_adaptive.</li>
+      <li>Thêm <code>DynamicKConfig</code> với enabled, min_k, max_k, selection_metric <code>silhouette</code>/<code>elbow</code> và sample_cap.</li>
+      <li>Thêm <code>CellFilteringConfig</code> với mode <code>top_k</code>/<code>score_threshold</code>, top_k và cell_score_threshold.</li>
+      <li>Thêm <code>RulesConfig.weight_by</code> với lựa chọn <code>confidence</code>, <code>support</code>, <code>lift</code>.</li>
+      <li>Thêm <code>EvaluationConfig</code> với output_root, score_columns, preset so sánh và guardrail Precision.</li>
+      <li>Giữ các field legacy như <code>clusters_per_cell</code>, <code>threshold_percentile</code> và <code>top_k_cells</code> để code hiện tại không phải đổi ở task này.</li>
+    </ul>
+  </section>
+
+  <section class="section">
+    <h2>Lệnh Đã Chạy</h2>
+    <table class="compact-table">
+      <thead>
+        <tr><th>Lệnh</th><th>Kết quả</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>python -m unittest discover -s tests -p 'test_anomaly_config.py' -v</code></td>
+          <td>Pass: 4 test OK.</td>
+        </tr>
+        <tr>
+          <td><code>python -m py_compile kpdl_anomaly/config.py tests/test_anomaly_config.py</code></td>
+          <td>Pass: biên dịch bytecode không lỗi.</td>
+        </tr>
+        <tr>
+          <td><code>load_anomaly_config</code> cho toàn bộ YAML trong <code>configs/</code></td>
+          <td>Pass: <code>avenue</code>, <code>ucsd_ped1</code>, <code>ucsd_ped2</code>, <code>ucsd_ped2_optical_flow</code> đều giữ baseline 5/percentile 99/top_k.</td>
+        </tr>
+        <tr>
+          <td><code>Select-String</code> kiểm tra mojibake trên file đã chạm</td>
+          <td>Pass: không thấy các mẫu mojibake UTF-8 phổ biến hoặc ký tự thay thế Unicode.</td>
+        </tr>
+        <tr>
+          <td>Smoke command Python dùng heredoc kiểu Bash trong PowerShell</td>
+          <td>Fail một lần do cú pháp shell, sau đó đã chuyển sang PowerShell here-string và pass. Không lặp lại cùng lỗi.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="section">
+    <h2>Tiêu Chí Hoàn Thành</h2>
+    <table class="compact-table">
+      <thead>
+        <tr><th>AC</th><th>Trạng thái</th><th>Bằng chứng</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Threshold strategies</td><td><span class="status low">Đạt</span></td><td><code>THRESHOLD_STRATEGIES</code> và <code>ThresholdConfig</code>.</td></tr>
+        <tr><td>Dynamic K settings</td><td><span class="status low">Đạt</span></td><td><code>DynamicKConfig</code>, validation min/max/metric/sample_cap.</td></tr>
+        <tr><td>Cell filtering mode</td><td><span class="status low">Đạt</span></td><td><code>CellFilteringConfig</code> hỗ trợ <code>top_k</code> và <code>score_threshold</code>.</td></tr>
+        <tr><td>Weighted rules</td><td><span class="status low">Đạt</span></td><td><code>rules.weight_by</code> hỗ trợ confidence/support/lift.</td></tr>
+        <tr><td><code>no_validation_mode</code></td><td><span class="status low">Đạt</span></td><td>Top-level bool được validate và expose trong <code>AnomalyConfig</code>.</td></tr>
+        <tr><td>Preset baseline/improved</td><td><span class="status low">Đạt</span></td><td>Unit test xác nhận baseline và improved defaults.</td></tr>
+        <tr><td>Tương thích ngược</td><td><span class="status low">Đạt</span></td><td>YAML hiện có load được, legacy/CLI override có test.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="note">
+    <h2>Review</h2>
+    <p>Task này nên được review bằng <code>gemini-3-flash-preview</code> vì là schema nền cho các task sau. Review sẽ được tạo thành artifact riêng sau báo cáo executor này.</p>
+  </section>
+
+  <section class="section">
+    <h2>Rủi Ro Còn Lại</h2>
+    <ul>
+      <li>Task này chỉ khóa schema và validation cấu hình. Logic sử dụng threshold sigma/adaptive, Dynamic K, score-threshold filtering và weighted rule scoring sẽ được triển khai trong các task phụ thuộc.</li>
+      <li>Giá trị mặc định improved như sample_cap, max_k và cell_score_threshold là default đóng băng ban đầu, có thể được calibration task điều chỉnh bằng train/calibration split sau này.</li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>
