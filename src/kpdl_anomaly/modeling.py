@@ -25,6 +25,7 @@ def train_per_cell(
     features_by_cell: dict[str, list[list[float]]],
     cell_ids: list[str],
     config: AnomalyConfig,
+    threshold_source: str | None = None,
 ) -> TrainingResult:
     models: dict[str, MiniBatchKMeans] = {}
     scalers: dict[str, StandardScaler] = {}
@@ -32,7 +33,7 @@ def train_per_cell(
     stats_by_cell: dict[str, dict[str, Any]] = {}
     num_models_trained = 0
     num_fallback_cells = 0
-    threshold_source = "no_validation_default" if config.no_validation_mode else "config"
+    threshold_source = threshold_source or ("no_validation_default" if config.no_validation_mode else "config")
 
     for cell_id in sorted(cell_ids):
         samples = features_by_cell.get(cell_id, [])

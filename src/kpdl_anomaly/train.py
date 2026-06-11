@@ -8,8 +8,9 @@ from typing import Any
 
 import joblib
 
+from .calibration import resolve_calibration_settings, split_train_features
 from .config import load_anomaly_config
-from .io import load_features_by_cell, output_dir, read_json, require_files, write_config_yaml, write_json
+from .io import output_dir, read_json, require_files, write_config_yaml, write_json
 from .modeling import train_per_cell
 from .schema import SCHEMA_VERSION
 
@@ -63,12 +64,20 @@ def run_train(
     grid = read_json(config.grid_path)
     preprocess_stats = read_json(config.preprocess_stats_path)
     cell_ids = [str(cell["cell_id"]) for cell in grid.get("cells", [])]
-    loaded = load_features_by_cell(
+    calibration_settings = resolve_calibration_settings(config.raw, config.preset)
+    calibration_split = split_train_features(
         config.train_feature_path,
         feature_columns=config.feature_columns,
-        expected_split="train",
+        settings=calibration_settings,
     )
-    training = train_per_cell(loaded.by_cell, cell_ids, config)
+    effective_no_validation_mode = config.no_validation_mode or calibration_split.no_validation_mode
+    threshold_source = "no_validation_default" if effective_no_validation_mode else calibration_split.threshold_source
+    training = train_per_cell(
+        calibration_split.train_core_by_cell,
+        cell_ids,
+        config,
+        threshold_source=threshold_source,
+    )
 
     model_dir = output_dir(config.model_dir)
     write_config_yaml(model_dir / "config.yaml", config.raw)
@@ -77,10 +86,12 @@ def run_train(
 
     expected_rows = _expected_rows(preprocess_stats, "train")
     warnings: list[str] = []
-    if expected_rows is not None and expected_rows != loaded.rows_read:
-        warnings.append(f"train row count mismatch: expected {expected_rows}, read {loaded.rows_read}")
-    if loaded.invalid_rows:
-        warnings.append(f"skipped {loaded.invalid_rows} row(s) with invalid numeric feature values")
+    if expected_rows is not None and expected_rows != calibration_split.rows_read:
+        warnings.append(f"train row count mismatch: expected {expected_rows}, read {calibration_split.rows_read}")
+    if calibration_split.invalid_rows:
+        warnings.append(f"skipped {calibration_split.invalid_rows} row(s) with invalid numeric feature values")
+    if effective_no_validation_mode:
+        warnings.append(f"calibration disabled for parameter selection: {calibration_split.reason}")
 
     manifest = {
         "schema_version": SCHEMA_VERSION,
@@ -97,8 +108,11 @@ def run_train(
         "threshold_sigma_k": config.threshold.sigma_k,
         "threshold_adaptive_factor": config.threshold.adaptive_factor,
         "threshold_min_samples_for_adaptive": config.threshold.min_samples_for_adaptive,
-        "threshold_source": "no_validation_default" if config.no_validation_mode else "config",
+        "threshold_source": threshold_source,
         "threshold_floor": config.threshold_floor,
+        "configured_no_validation_mode": config.no_validation_mode,
+        "effective_no_validation_mode": effective_no_validation_mode,
+        "calibration_split": calibration_split.metadata,
         "train_feature_path": str(config.train_feature_path),
         "grid_path": str(config.grid_path),
         "preprocess_schema_version": preprocess_stats.get("schema", {}).get("version"),
@@ -109,9 +123,11 @@ def run_train(
             "resized_width": grid.get("resized_width"),
             "resized_height": grid.get("resized_height"),
         },
-        "train_rows_read": loaded.rows_read,
-        "train_rows_loaded": loaded.rows_loaded,
-        "invalid_rows": loaded.invalid_rows,
+        "train_rows_read": calibration_split.rows_read,
+        "train_rows_loaded": calibration_split.train_core_rows_loaded,
+        "raw_train_rows_loaded": calibration_split.rows_loaded,
+        "calibration_rows_loaded": calibration_split.calibration_rows_loaded,
+        "invalid_rows": calibration_split.invalid_rows,
         "warnings": warnings,
     }
     thresholds_payload = {
@@ -121,7 +137,7 @@ def run_train(
         "threshold_sigma_k": config.threshold.sigma_k,
         "threshold_adaptive_factor": config.threshold.adaptive_factor,
         "threshold_min_samples_for_adaptive": config.threshold.min_samples_for_adaptive,
-        "threshold_source": "no_validation_default" if config.no_validation_mode else "config",
+        "threshold_source": threshold_source,
         "threshold_floor": config.threshold_floor,
         "cells": training.thresholds,
     }
@@ -130,13 +146,17 @@ def run_train(
         {
             "schema_version": SCHEMA_VERSION,
             "generated_at": manifest["trained_at"],
-            "train_rows_loaded": loaded.rows_loaded,
+            "train_rows_loaded": calibration_split.train_core_rows_loaded,
+            "raw_train_rows_loaded": calibration_split.rows_loaded,
+            "calibration_rows_loaded": calibration_split.calibration_rows_loaded,
+            "calibration_split": calibration_split.metadata,
         }
     )
 
     write_json(model_dir / "model_manifest.json", manifest)
     write_json(model_dir / "thresholds.json", thresholds_payload)
     write_json(model_dir / "feature_stats.json", feature_stats_payload)
+    write_json(model_dir / "calibration_split.json", calibration_split.metadata)
 
     return {
         "dataset": config.dataset,
@@ -144,6 +164,7 @@ def run_train(
         "manifest": manifest,
         "thresholds_path": str(model_dir / "thresholds.json"),
         "feature_stats_path": str(model_dir / "feature_stats.json"),
+        "calibration_split_path": str(model_dir / "calibration_split.json"),
     }
 
 
@@ -164,5 +185,7 @@ def _public_summary(summary: dict[str, Any]) -> dict[str, Any]:
         "num_fallback_cells": manifest["num_fallback_cells"],
         "train_rows_read": manifest["train_rows_read"],
         "train_rows_loaded": manifest["train_rows_loaded"],
+        "calibration_rows_loaded": manifest.get("calibration_rows_loaded", 0),
+        "effective_no_validation_mode": manifest.get("effective_no_validation_mode", False),
         "warnings": manifest["warnings"],
     }
