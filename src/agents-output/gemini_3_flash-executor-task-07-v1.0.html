@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Executor Task 07 v1.0</title>
+  <link rel="stylesheet" href="report.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Executor Task 07 v1.0</h1>
+    <p>Triển khai connected components trên lưới và frame/component scoring.</p>
+    <div class="metadata" aria-label="Metadata">
+      <div class="meta-item"><strong>Artifact ID</strong>gemini_3_flash-executor-task-07-v1.0</div>
+      <div class="meta-item"><strong>Model</strong>Codex local execution theo chỉ đạo người dùng; output path giữ prefix gemini_3_flash</div>
+      <div class="meta-item"><strong>Vai trò agent</strong>executor-agent</div>
+      <div class="meta-item"><strong>Trạng thái người đọc</strong>Chưa đọc</div>
+      <div class="meta-item"><strong>Mã task</strong>task-07</div>
+      <div class="meta-item"><strong>Output path</strong>agents-output/gemini_3_flash-executor-task-07-v1.0.html</div>
+    </div>
+  </header>
+
+  <section class="summary">
+    <h2>Kết Quả Chính</h2>
+    <p>Đã thêm connected components 4-neighbor dựa trên <code>cell_row</code>/<code>cell_col</code> cho các cell được giữ sau filtering.</p>
+    <p><code>frame_scores.csv</code> có thêm <code>component_score</code> và <code>components</code>. <code>frame_score</code> hiện lấy từ component score lớn nhất, với component score là trung bình <code>cell_score</code> trong component.</p>
+    <p>Alert output đã mang <code>components</code> của peak frame và reason có component id, area, score để phục vụ giải thích cảnh báo.</p>
+  </section>
+
+  <section class="section">
+    <h2>Nguồn Đã Đọc</h2>
+    <ul>
+      <li><code>agents-output/index.md</code></li>
+      <li><code>.agents/references/common-agent-rules.md</code></li>
+      <li><code>agents-output/report.css</code></li>
+      <li><code>agents-output/gpt_5.5-task-v1.0.html</code>, vùng task-07</li>
+      <li><code>agents-output/gemini_3_flash-executor-task-06-v1.0.html</code> và review task-06</li>
+      <li><code>agents-output/gpt_5.5-prd-v1.1.html</code>, FR2/AC4</li>
+      <li><code>kpdl_anomaly/scoring.py</code>, <code>kpdl_anomaly/schema.py</code>, <code>kpdl_anomaly/alerts.py</code></li>
+    </ul>
+  </section>
+
+  <section class="section">
+    <h2>File Đã Chạm</h2>
+    <table class="compact-table">
+      <thead>
+        <tr><th>File</th><th>Thay đổi</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>kpdl_anomaly/scoring.py</code></td><td>Thêm connected component helper, component/frame score, component metadata trong contribution và scoring stats.</td></tr>
+        <tr><td><code>kpdl_anomaly/schema.py</code></td><td>Thêm cột <code>component_score</code> và <code>components</code> cho <code>frame_scores.csv</code>.</td></tr>
+        <tr><td><code>kpdl_anomaly/alerts.py</code></td><td>Thêm component info vào alert JSON và reason.</td></tr>
+        <tr><td><code>tests/test_connected_components.py</code></td><td>Test component kề nhau/tách rời, frame score và fallback thiếu row/col.</td></tr>
+        <tr><td><code>tests/test_scoring_filtering.py</code></td><td>Bổ sung assert output CSV có components/component_score.</td></tr>
+        <tr><td><code>agents-output/prompts/boss-to-gemini_3_flash-executor-task-07-v1.0.md</code></td><td>Prompt bàn giao task-07.</td></tr>
+        <tr><td><code>agents-output/gemini_3_flash-executor-task-07-v1.0.html</code></td><td>Báo cáo executor task-07.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="section">
+    <h2>Chi Tiết Thực Thi</h2>
+    <ul>
+      <li>Connected components dùng 4-neighbor: trên, dưới, trái, phải và cùng tọa độ nếu có duplicate position.</li>
+      <li>Mỗi component ghi <code>component_id</code>, <code>cells</code>, <code>area</code>, <code>cell_count</code>, <code>score</code>, <code>mean_cell_score</code>, <code>max_cell_score</code>, <code>bbox</code> và <code>status</code>.</li>
+      <li>Cell thiếu hoặc sai <code>cell_row</code>/<code>cell_col</code> được đưa vào singleton component với <code>status=missing_grid_position</code>.</li>
+      <li><code>cell_contributions</code> được bổ sung <code>component_id</code>, <code>component_score</code>, <code>component_area</code> và <code>component_status</code>.</li>
+      <li><code>scoring_stats.json</code> có block <code>components</code> gồm score source, distribution số component/frame và area component.</li>
+    </ul>
+  </section>
+
+  <section class="section">
+    <h2>Lệnh Đã Chạy</h2>
+    <table class="compact-table">
+      <thead>
+        <tr><th>Lệnh</th><th>Kết quả</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>python -m unittest tests.test_connected_components tests.test_scoring_filtering -v</code></td><td>Pass: 4 test OK.</td></tr>
+        <tr><td><code>python -m py_compile kpdl_anomaly/scoring.py kpdl_anomaly/schema.py kpdl_anomaly/alerts.py tests/test_connected_components.py tests/test_scoring_filtering.py</code></td><td>Pass: không lỗi cú pháp.</td></tr>
+        <tr><td><code>python -m unittest discover -s tests -v</code></td><td>Pass: 33 test OK.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="section">
+    <h2>Tiêu Chí Hoàn Thành</h2>
+    <table class="compact-table">
+      <thead>
+        <tr><th>Tiêu chí</th><th>Trạng thái</th><th>Bằng chứng</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Cell kề nhau được gom</td><td><span class="status low">Đạt</span></td><td>Test lưới nhỏ gom cell 0/1 thành cùng component.</td></tr>
+        <tr><td>Cell tách rời riêng component</td><td><span class="status low">Đạt</span></td><td>Test tạo component thứ hai cho cell không kề.</td></tr>
+        <tr><td>Output component chi tiết</td><td><span class="status low">Đạt</span></td><td>Component có id, cells, area, bbox và score.</td></tr>
+        <tr><td>Frame score từ component</td><td><span class="status low">Đạt</span></td><td>Test assert <code>frame_score=component_score=0.80</code> cho component mạnh nhất.</td></tr>
+        <tr><td>Fallback thiếu row/col</td><td><span class="status low">Đạt</span></td><td>Test singleton <code>missing_grid_position</code>.</td></tr>
+        <tr><td>Regression test</td><td><span class="status low">Đạt</span></td><td>Toàn bộ 33 unit test pass.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="section">
+    <h2>Review Và Điều Chỉnh</h2>
+    <p>Review <code>gemini_3_flash-review-executor-task-07-v1.0.html</code> duyệt task với 3 finding thấp. Boss giữ nguyên 4-neighbor vì đây là lựa chọn bảo thủ, tránh dính nhiễu chéo; giữ công thức <code>frame_score=max(component_score)</code> vì đã ghi rõ trong stats/report và có thể đánh giá lại ở task-10. Finding về duplicate position được reviewer đánh giá là điểm cộng robustness.</p>
+  </section>
+
+  <section class="section">
+    <h2>Rủi Ro Còn Lại</h2>
+    <ul>
+      <li>Công thức hiện dùng max của mean cell score theo component. PRD cho phép tổng, trung bình có trọng số hoặc max tùy cấu hình; nếu cần cấu hình hóa công thức, nên thêm ở task evaluation/guardrail sau khi có metric thực tế.</li>
+      <li>Component hiện dùng 4-neighbor, chưa dùng 8-neighbor đường chéo. Đây là lựa chọn bảo thủ và dễ giải thích cho lưới cell.</li>
+    </ul>
+  </section>
+
+  <section class="note">
+    <h2>Phần Chưa Xác Minh</h2>
+    <p>Chưa chạy trên dataset thật; đã xác minh bằng unit/smoke test trên lưới nhỏ và full test suite.</p>
+  </section>
+</main>
+</body>
+</html>

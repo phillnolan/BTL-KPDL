@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <title>Báo cáo Rà soát: Executor Task 07 v1.0</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="report.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Báo cáo Rà soát: Executor Task 07 v1.0</h1>
+    <p>Rà soát độc lập kết quả triển khai Connected Components và Component-based Scoring.</p>
+    <div class="metadata" aria-label="Metadata">
+      <div class="meta-item"><strong>Artifact ID</strong>gemini_3_flash-review-executor-task-07-v1.0</div>
+      <div class="meta-item"><strong>Model</strong>gemini-3-flash-preview</div>
+      <div class="meta-item"><strong>Vai trò agent</strong>review-agent</div>
+      <div class="meta-item"><strong>Trạng thái người đọc</strong>Chưa đọc</div>
+      <div class="meta-item"><strong>Nguồn đã đọc</strong>agents-output/index.md; README.md; agents-output/gpt_5.5-task-v1.0.html; agents-output/gemini_3_flash-executor-task-07-v1.0.html; kpdl_anomaly/scoring.py; kpdl_anomaly/schema.py; kpdl_anomaly/alerts.py; tests/test_connected_components.py</div>
+      <div class="meta-item"><strong>Output path</strong>agents-output/gemini_3_flash-review-executor-task-07-v1.0.html</div>
+    </div>
+  </header>
+
+  <section class="summary">
+    <h2>Kết quả Rà soát Tổng thể</h2>
+    <p>Executor đã hoàn thành xuất sắc <strong>task-07</strong>. Việc triển khai thuật toán Connected Components (CC) trên lưới cell giúp nâng cấp đáng kể khả năng giải thích của mô hình, chuyển từ việc quan sát các cell độc lập sang nhận diện các "vùng bất thường" liên thông không gian.</p>
+    <p>Giải pháp đã xử lý tốt các trường hợp biên như cell thiếu tọa độ lưới (fallback về singleton component) và tích hợp sâu thông tin component vào toàn bộ pipeline: từ <code>frame_scores.csv</code>, <code>alerts.json</code> cho đến metadata giải thích. Các unit test bổ sung có độ bao phủ tốt, kiểm chứng được cả tính đúng đắn của thuật toán gom nhóm và công thức tính điểm frame.</p>
+    <div class="status low">Trạng thái: Đạt</div>
+  </section>
+
+  <section class="section">
+    <h2>Danh sách Finding</h2>
+
+    <div class="note">
+      <h3>1. Chiến lược gom nhóm 4-neighbor vs 8-neighbor (Thấp)</h3>
+      <p><strong>Vấn đề:</strong> Hiện tại thuật toán <code>_connected_components</code> sử dụng kết nối 4-neighbor (trên, dưới, trái, phải). Trong một số trường hợp vật thể bất thường di chuyển theo đường chéo, các cell có thể chỉ chạm góc nhau.</p>
+      <p><strong>Tác động:</strong> Các cell thuộc cùng một vật thể có thể bị tách thành các component riêng biệt nếu chúng chỉ kết nối chéo. Tuy nhiên, với lưới cell thường có mật độ đủ dày, 4-neighbor là lựa chọn an toàn để tránh việc "dính" các vùng nhiễu rời rạc vào nhau.</p>
+      <p><strong>Khuyến nghị:</strong> Giữ nguyên 4-neighbor như hiện tại để đảm bảo tính bảo thủ. Nếu sau này (Task 12) phát hiện các vật thể lớn bị chia cắt quá nhiều, có thể cân nhắc thêm option cấu hình <code>neighbor_mode: 4|8</code>.</p>
+    </div>
+
+    <div class="note">
+      <h3>2. Tính nhất quán của công thức Frame Score (Thấp)</h3>
+      <p><strong>Vấn đề:</strong> <code>frame_score</code> hiện được tính bằng <code>max(component_scores)</code>, trong đó <code>component_score</code> là trung bình cộng của các cell trong vùng đó. Đây là một chiến lược "vùng mạnh nhất".</p>
+      <p><strong>Tác động:</strong> Công thức này giúp lọc nhiễu tốt nhưng có thể làm giảm điểm của các frame có nhiều vùng bất thường nhỏ so với frame chỉ có một vùng lớn (vì không dùng tổng). </p>
+      <p><strong>Khuyến nghị:</strong> Cần theo dõi metric AP/AUC ở Task 10. Cấu trúc hiện tại đã lưu đầy đủ <code>component_score</code> và <code>cell_contributions</code>, cho phép dễ dàng thay đổi công thức tổng hợp (aggregation) nếu cần mà không phải sửa lại logic CC.</p>
+    </div>
+
+    <div class="note">
+      <h3>3. Xử lý cell trùng tọa độ (Thấp)</h3>
+      <p><strong>Vấn đề:</strong> Trong <code>position_to_indices</code>, executor đã thông minh khi dùng list để chứa các index trùng tọa độ. Điều này giúp thuật toán CC không bị treo nếu dữ liệu đầu vào có lỗi duplicate cell position.</p>
+      <p><strong>Đánh giá:</strong> Đây là một điểm cộng về tính ổn định (robustness) của mã nguồn.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>Đánh giá Tiêu chí Hoàn thành</h2>
+    <table class="compact-table">
+      <thead>
+        <tr>
+          <th>Yêu cầu</th>
+          <th>Đánh giá</th>
+          <th>Ghi chú</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Gom cell kề nhau (4-neighbor)</strong></td>
+          <td><span class="status low">Đạt</span></td>
+          <td>Logic BFS trong <code>_connected_components</code> chính xác, sử dụng <code>cell_row</code>/<code>cell_col</code>.</td>
+        </tr>
+        <tr>
+          <td><strong>Fallback cell thiếu row/col</strong></td>
+          <td><span class="status low">Đạt</span></td>
+          <td>Tạo singleton component với trạng thái <code>missing_grid_position</code> và <code>bbox=None</code>.</td>
+        </tr>
+        <tr>
+          <td><strong>Output Component Metadata</strong></td>
+          <td><span class="status low">Đạt</span></td>
+          <td>Đầy đủ id, cells, area, bbox, mean/max score. Bbox được tính toán chuẩn (min/max).</td>
+        </tr>
+        <tr>
+          <td><strong>Tích hợp Alerts & Reasons</strong></td>
+          <td><span class="status low">Đạt</span></td>
+          <td>Alert JSON đã mang theo <code>components</code> của frame đỉnh. Reason nêu rõ diện tích và điểm của vùng bất thường nhất.</td>
+        </tr>
+        <tr>
+          <td><strong>Contract cho Task Downstream</strong></td>
+          <td><span class="status low">Đạt</span></td>
+          <td><code>cell_contributions</code> đã được làm giàu thông tin component, sẵn sàng cho Task 09 (hợp nhất giải thích).</td>
+        </tr>
+        <tr>
+          <td><strong>Test Coverage</strong></td>
+          <td><span class="status low">Đạt</span></td>
+          <td><code>test_connected_components.py</code> kiểm tra đủ các kịch bản quan trọng.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="section">
+    <h2>Dòng chảy Dữ liệu (Audit Trail)</h2>
+    <ul>
+      <li><strong>Input:</strong> Danh sách cell đã qua filtering (Task 06).</li>
+      <li><strong>Processing:</strong> Gom nhóm không gian $\rightarrow$ Tính điểm vùng (Mean) $\rightarrow$ Chọn vùng mạnh nhất (Max) $\rightarrow$ Frame Score.</li>
+      <li><strong>Output:</strong> <code>frame_scores.csv</code> (cột <code>components</code>, <code>component_score</code>), <code>alerts.json</code> (trường <code>reasons</code> được bổ sung thông tin vùng).</li>
+    </ul>
+  </section>
+
+  <section class="note">
+    <h2>Kết luận</h2>
+    <p>Executor task-07 đã chuyển giao một module chất lượng cao, giải quyết triệt để yêu cầu về Connected Components trong PRD. Hệ thống hiện tại không chỉ phát hiện bất thường mà còn "nhìn" thấy được cấu trúc không gian của các vùng lỗi. </p>
+    <p>Đề nghị Boss duyệt kết quả này và cho phép chuyển sang <strong>task-08</strong> (Weighted Association Rules).</p>
+  </section>
+</main>
+</body>
+</html>

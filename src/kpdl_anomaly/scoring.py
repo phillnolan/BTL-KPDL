@@ -176,9 +176,11 @@ def score_features(
                     "video_id": record["video_id"],
                     "frame_id": record["frame_id"],
                     "frame_score": _fmt(record["frame_score"]),
+                    "component_score": _fmt(record["component_score"]),
                     "smoothed_frame_score": _fmt(record["smoothed_frame_score"]),
                     "severity": record["severity"],
                     "top_cells": json.dumps(record["top_cells"], ensure_ascii=False),
+                    "components": json.dumps(record["components"], ensure_ascii=False),
                     "cell_contributions": json.dumps(record["cell_contributions"], ensure_ascii=False),
                 }
             )
@@ -319,7 +321,9 @@ def _add_cell_contribution(
 def _frame_records(frame_groups: dict[tuple[str, str, str, int], list[dict[str, Any]]]) -> list[dict[str, Any]]:
     records: list[dict[str, Any]] = []
     for (dataset, split, video_id, frame_id), top_entries in sorted(frame_groups.items()):
-        frame_score = float(np.mean([entry["cell_score"] for entry in top_entries])) if top_entries else 0.0
+        components = _connected_components(top_entries)
+        component_score = max((float(component["score"]) for component in components), default=0.0)
+        frame_score = component_score
         cell_contributions = _cell_contributions(top_entries)
         records.append(
             {
@@ -328,14 +332,116 @@ def _frame_records(frame_groups: dict[tuple[str, str, str, int], list[dict[str, 
                 "video_id": video_id,
                 "frame_id": frame_id,
                 "frame_score": frame_score,
+                "component_score": component_score,
                 "smoothed_frame_score": frame_score,
                 "severity": "none",
                 "top_entries": top_entries,
                 "top_cells": [entry["cell_id"] for entry in top_entries],
+                "components": components,
                 "cell_contributions": cell_contributions,
             }
         )
     return records
+
+
+def _connected_components(top_entries: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    positions: dict[int, tuple[int, int]] = {}
+    position_to_indices: dict[tuple[int, int], list[int]] = {}
+    missing_position_indices: list[int] = []
+    for index, entry in enumerate(top_entries):
+        position = _entry_position(entry)
+        if position is None:
+            missing_position_indices.append(index)
+            continue
+        positions[index] = position
+        position_to_indices.setdefault(position, []).append(index)
+
+    raw_components: list[dict[str, Any]] = []
+    visited: set[int] = set()
+    for start_index in positions:
+        if start_index in visited:
+            continue
+        queue = [start_index]
+        members: list[int] = []
+        visited.add(start_index)
+        while queue:
+            current = queue.pop(0)
+            members.append(current)
+            row, col = positions[current]
+            neighbors = [(row, col), (row - 1, col), (row + 1, col), (row, col - 1), (row, col + 1)]
+            for neighbor in neighbors:
+                for neighbor_index in position_to_indices.get(neighbor, []):
+                    if neighbor_index in visited:
+                        continue
+                    visited.add(neighbor_index)
+                    queue.append(neighbor_index)
+        raw_components.append(_raw_component(top_entries, members, positions, status="ok"))
+
+    for index in missing_position_indices:
+        raw_components.append(_raw_component(top_entries, [index], positions, status="missing_grid_position"))
+
+    raw_components.sort(
+        key=lambda component: (
+            -float(component["score"]),
+            -int(component["area"]),
+            ",".join(component["cells"]),
+        )
+    )
+    components: list[dict[str, Any]] = []
+    for index, component in enumerate(raw_components, start=1):
+        component_id = f"component_{index:03d}"
+        component["component_id"] = component_id
+        for member_index in component.pop("_member_indices"):
+            top_entries[member_index]["component_id"] = component_id
+            top_entries[member_index]["component_score"] = component["score"]
+            top_entries[member_index]["component_area"] = component["area"]
+            top_entries[member_index]["component_status"] = component["status"]
+        components.append(component)
+    return components
+
+
+def _raw_component(
+    top_entries: list[dict[str, Any]],
+    member_indices: list[int],
+    positions: dict[int, tuple[int, int]],
+    status: str,
+) -> dict[str, Any]:
+    entries = [top_entries[index] for index in member_indices]
+    cell_scores = [float(entry["cell_score"]) for entry in entries]
+    cells = [str(entry["cell_id"]) for entry in entries]
+    bbox = _component_bbox([positions[index] for index in member_indices if index in positions])
+    return {
+        "_member_indices": member_indices,
+        "component_id": "",
+        "status": status,
+        "cells": cells,
+        "area": len(entries),
+        "cell_count": len(entries),
+        "score": float(np.mean(cell_scores)) if cell_scores else 0.0,
+        "max_cell_score": max(cell_scores) if cell_scores else 0.0,
+        "mean_cell_score": float(np.mean(cell_scores)) if cell_scores else 0.0,
+        "bbox": bbox,
+    }
+
+
+def _component_bbox(positions: list[tuple[int, int]]) -> dict[str, int] | None:
+    if not positions:
+        return None
+    rows = [row for row, _ in positions]
+    cols = [col for _, col in positions]
+    return {
+        "min_row": min(rows),
+        "max_row": max(rows),
+        "min_col": min(cols),
+        "max_col": max(cols),
+    }
+
+
+def _entry_position(entry: dict[str, Any]) -> tuple[int, int] | None:
+    try:
+        return int(str(entry.get("cell_row", "")).strip()), int(str(entry.get("cell_col", "")).strip())
+    except (TypeError, ValueError):
+        return None
 
 
 def _cell_contributions(top_entries: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -362,6 +468,10 @@ def _cell_contributions(top_entries: list[dict[str, Any]]) -> list[dict[str, Any
                 "temporal_change_score": float(entry["temporal_change_score"]),
                 "nearest_cluster": int(entry["nearest_cluster"]),
                 "selection_top_k": int(entry["selection_top_k"]),
+                "component_id": str(entry.get("component_id", "")),
+                "component_score": float(entry.get("component_score", 0.0)),
+                "component_area": int(entry.get("component_area", 0)),
+                "component_status": str(entry.get("component_status", "")),
             }
         )
     return contributions
@@ -410,8 +520,15 @@ def _stats(
     token_reason_rows: int,
 ) -> dict[str, Any]:
     frame_scores = [float(record["frame_score"]) for record in frame_records]
+    component_scores = [float(record["component_score"]) for record in frame_records]
     smoothed_scores = [float(record["smoothed_frame_score"]) for record in frame_records]
     selected_cell_counts = [len(record.get("top_entries", [])) for record in frame_records]
+    component_counts = [len(record.get("components", [])) for record in frame_records]
+    component_areas = [
+        int(component["area"])
+        for record in frame_records
+        for component in record.get("components", [])
+    ]
     severity_counts = {
         "none": sum(1 for record in frame_records if record["severity"] == "none"),
         "medium": sum(1 for record in frame_records if record["severity"] == "medium"),
@@ -433,7 +550,13 @@ def _stats(
         "severity_counts": severity_counts,
         "num_alerts": len(alerts),
         "frame_score": _distribution(frame_scores),
+        "component_score": _distribution(component_scores),
         "smoothed_frame_score": _distribution(smoothed_scores),
+        "components": {
+            "score_source": "max_component_mean_cell_score",
+            "components_per_frame": _distribution(component_counts),
+            "component_area": _distribution(component_areas),
+        },
         "cell_filtering": {
             "mode": config.cell_filtering.mode,
             "top_k": config.cell_filtering.top_k,

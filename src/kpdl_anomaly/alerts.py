@@ -89,6 +89,7 @@ def _flush_segment(
     peak = max(segment, key=lambda item: float(item["smoothed_frame_score"]))
     top_entries = list(peak.get("top_entries", []))
     top_cells = [entry["cell_id"] for entry in top_entries]
+    components = list(peak.get("components", []))
     reasons = _reasons(peak, severity, min_consecutive)
     alerts.append(
         {
@@ -99,6 +100,7 @@ def _flush_segment(
             "max_score": float(peak["smoothed_frame_score"]),
             "severity": severity,
             "top_cells": top_cells,
+            "components": components,
             "reasons": reasons,
         }
     )
@@ -122,6 +124,16 @@ def _reasons(record: dict[str, Any], severity: str, min_consecutive: int) -> lis
         for reason in top.get("token_rule_reasons", []):
             if reason:
                 reasons.append(str(reason))
+    components = list(record.get("components", []))
+    if components:
+        top_component = components[0]
+        reasons.append(
+            "component={component_id} has area={area} and score={score:.6f}".format(
+                component_id=top_component.get("component_id"),
+                area=int(top_component.get("area", 0)),
+                score=float(top_component.get("score", 0.0)),
+            )
+        )
     reasons.append(
         f"smoothed frame score met {severity} threshold for at least "
         f"{min_consecutive} consecutive frames"

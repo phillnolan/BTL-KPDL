@@ -26,3 +26,5 @@
 | agents-output/gemini_3_flash-review-executor-task-05-v1.0.html | Đã tạo | Báo cáo review executor task-05: duyệt tích hợp Dynamic K vào train/model metadata; có 3 finding thấp, 2 finding đã được xử lý ngay. |
 | agents-output/gemini_3_flash-executor-task-06-v1.0.html | Đã đọc | Báo cáo executor task-06: thêm score-based cell filtering, giữ baseline Top-K, xuất contract cell_contributions và ghi nhận finding downstream sau review. |
 | agents-output/gemini_3_flash-review-executor-task-06-v1.0.html | Đã tạo | Báo cáo review executor task-06: duyệt score-based cell filtering; có 1 finding trung bình về parse JSON downstream và 2 finding thấp cần theo dõi. |
+| agents-output/gemini_3_flash-executor-task-07-v1.0.html | Đã đọc | Báo cáo executor task-07: thêm connected components, component/frame scoring và component info trong alert/contribution output; review chỉ có finding thấp. |
+| agents-output/gemini_3_flash-review-executor-task-07-v1.0.html | Đã tạo | Báo cáo review executor task-07: duyệt connected components và frame/component scoring; có 3 finding thấp cần theo dõi ở task sau. |

@@ -60,8 +60,10 @@ FRAME_SCORE_COLUMNS = [
     "video_id",
     "frame_id",
     "frame_score",
+    "component_score",
     "smoothed_frame_score",
     "severity",
     "top_cells",
+    "components",
     "cell_contributions",
 ]
