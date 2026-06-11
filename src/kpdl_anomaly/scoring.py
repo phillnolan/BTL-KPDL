@@ -13,7 +13,7 @@ import numpy as np
 from kpdl_preprocess.config import ConfigError
 
 from .alerts import assign_severities, build_alerts
-from .config import AnomalyConfig
+from .config import AnomalyConfig, CellFilteringConfig
 from .feature_selection import row_to_vector
 from .io import output_dir, read_json, require_files, validate_feature_header, write_json
 from .rule_scoring import RuleScore, load_rule_scorer
@@ -136,20 +136,24 @@ def score_features(
 
             frame_id = int(row["center_frame_id"])
             frame_key = (str(row["dataset"]), str(row["split"]), str(row["video_id"]), frame_id)
-            _add_top_cell(
+            _add_cell_contribution(
                 frame_groups,
                 frame_key,
                 {
                     "cell_id": cell_id,
+                    "cell_row": row["cell_row"],
+                    "cell_col": row["cell_col"],
                     "cell_score": cell_score,
                     "cluster_distance": score["cluster_distance"],
                     "cluster_threshold": score["cluster_threshold"],
+                    "cluster_distance_score": score["cluster_distance_score"],
+                    "temporal_change_score": temporal_change_score,
                     "nearest_cluster": score["nearest_cluster"],
                     "rare_token_score": rule_score.rare_token_score,
                     "rule_violation_score": rule_score.rule_violation_score,
                     "token_rule_reasons": rule_score.reasons,
                 },
-                config.top_k_cells,
+                config.cell_filtering,
             )
             rows_scored += 1
 
@@ -175,6 +179,7 @@ def score_features(
                     "smoothed_frame_score": _fmt(record["smoothed_frame_score"]),
                     "severity": record["severity"],
                     "top_cells": json.dumps(record["top_cells"], ensure_ascii=False),
+                    "cell_contributions": json.dumps(record["cell_contributions"], ensure_ascii=False),
                 }
             )
 
@@ -279,23 +284,43 @@ def _score_row(
     }
 
 
-def _add_top_cell(
+def _add_cell_contribution(
     frame_groups: dict[tuple[str, str, str, int], list[dict[str, Any]]],
     frame_key: tuple[str, str, str, int],
     entry: dict[str, Any],
-    top_k: int,
+    filtering: CellFilteringConfig,
 ) -> None:
-    top_entries = frame_groups.setdefault(frame_key, [])
-    top_entries.append(entry)
-    top_entries.sort(key=lambda item: float(item["cell_score"]), reverse=True)
-    if len(top_entries) > top_k:
-        top_entries.pop()
+    selected_entries = frame_groups.setdefault(frame_key, [])
+    if filtering.mode == "score_threshold":
+        if float(entry["cell_score"]) < filtering.score_threshold:
+            return
+        entry.update(
+            {
+                "selection_source": "score_threshold",
+                "selection_threshold": filtering.score_threshold,
+                "selection_top_k": filtering.top_k,
+            }
+        )
+        selected_entries.append(entry)
+    else:
+        entry.update(
+            {
+                "selection_source": "top_k",
+                "selection_threshold": None,
+                "selection_top_k": filtering.top_k,
+            }
+        )
+        selected_entries.append(entry)
+    selected_entries.sort(key=lambda item: float(item["cell_score"]), reverse=True)
+    if filtering.mode == "top_k" and len(selected_entries) > filtering.top_k:
+        selected_entries.pop()
 
 
 def _frame_records(frame_groups: dict[tuple[str, str, str, int], list[dict[str, Any]]]) -> list[dict[str, Any]]:
     records: list[dict[str, Any]] = []
     for (dataset, split, video_id, frame_id), top_entries in sorted(frame_groups.items()):
         frame_score = float(np.mean([entry["cell_score"] for entry in top_entries])) if top_entries else 0.0
+        cell_contributions = _cell_contributions(top_entries)
         records.append(
             {
                 "dataset": dataset,
@@ -307,9 +332,39 @@ def _frame_records(frame_groups: dict[tuple[str, str, str, int], list[dict[str, 
                 "severity": "none",
                 "top_entries": top_entries,
                 "top_cells": [entry["cell_id"] for entry in top_entries],
+                "cell_contributions": cell_contributions,
             }
         )
     return records
+
+
+def _cell_contributions(top_entries: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    if not top_entries:
+        return []
+    divisor = float(len(top_entries))
+    contributions: list[dict[str, Any]] = []
+    for rank, entry in enumerate(top_entries, start=1):
+        cell_score = float(entry["cell_score"])
+        source = str(entry.get("selection_source", "top_k"))
+        contributions.append(
+            {
+                "cell_id": str(entry["cell_id"]),
+                "cell_row": str(entry.get("cell_row", "")),
+                "cell_col": str(entry.get("cell_col", "")),
+                "rank": rank,
+                "score": cell_score,
+                "threshold": entry.get("selection_threshold"),
+                "source": source,
+                "contribution": cell_score / divisor,
+                "cluster_distance": float(entry["cluster_distance"]),
+                "cluster_threshold": float(entry["cluster_threshold"]),
+                "cluster_distance_score": float(entry["cluster_distance_score"]),
+                "temporal_change_score": float(entry["temporal_change_score"]),
+                "nearest_cluster": int(entry["nearest_cluster"]),
+                "selection_top_k": int(entry["selection_top_k"]),
+            }
+        )
+    return contributions
 
 
 def _smooth_and_label(
@@ -356,6 +411,7 @@ def _stats(
 ) -> dict[str, Any]:
     frame_scores = [float(record["frame_score"]) for record in frame_records]
     smoothed_scores = [float(record["smoothed_frame_score"]) for record in frame_records]
+    selected_cell_counts = [len(record.get("top_entries", [])) for record in frame_records]
     severity_counts = {
         "none": sum(1 for record in frame_records if record["severity"] == "none"),
         "medium": sum(1 for record in frame_records if record["severity"] == "medium"),
@@ -378,6 +434,12 @@ def _stats(
         "num_alerts": len(alerts),
         "frame_score": _distribution(frame_scores),
         "smoothed_frame_score": _distribution(smoothed_scores),
+        "cell_filtering": {
+            "mode": config.cell_filtering.mode,
+            "top_k": config.cell_filtering.top_k,
+            "score_threshold": config.cell_filtering.score_threshold,
+            "selected_cells_per_frame": _distribution(selected_cell_counts),
+        },
         "rules": {
             "requested": rules_requested,
             "active": rules_active,

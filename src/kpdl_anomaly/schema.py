@@ -63,4 +63,5 @@ FRAME_SCORE_COLUMNS = [
     "smoothed_frame_score",
     "severity",
     "top_cells",
+    "cell_contributions",
 ]

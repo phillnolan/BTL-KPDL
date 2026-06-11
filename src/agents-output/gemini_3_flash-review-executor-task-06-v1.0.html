@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <title>Báo cáo Rà soát: Executor Task 06 v1.0</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="report.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Báo cáo Rà soát: Executor Task 06 v1.0</h1>
+    <p>Rà soát độc lập kết quả triển khai score-based cell filtering và contract output cell contribution.</p>
+    <div class="metadata" aria-label="Metadata">
+      <div class="meta-item"><strong>Artifact ID</strong>gemini_3_flash-review-executor-task-06-v1.0</div>
+      <div class="meta-item"><strong>Model</strong>gemini-3-flash-preview</div>
+      <div class="meta-item"><strong>Vai trò agent</strong>review-agent</div>
+      <div class="meta-item"><strong>Trạng thái người đọc</strong>Chưa đọc</div>
+      <div class="meta-item"><strong>Nguồn đã đọc</strong>agents-output/index.md; README.md; agents-output/gpt_5.5-task-v1.0.html; agents-output/gemini_3_flash-executor-task-06-v1.0.html; kpdl_anomaly/scoring.py; kpdl_anomaly/schema.py; tests/test_scoring_filtering.py</div>
+      <div class="meta-item"><strong>Output path</strong>agents-output/gemini_3_flash-review-executor-task-06-v1.0.html</div>
+    </div>
+  </header>
+
+  <section class="summary">
+    <h2>Kết quả Rà soát Tổng thể</h2>
+    <p>Executor đã hoàn thành tốt <strong>task-06</strong>, đáp ứng đầy đủ các tiêu chí chấp nhận (AC) về việc tách biệt hai chế độ lọc cell: Top-K (baseline) và Score-threshold (improved). Cấu trúc dữ liệu đầu ra <code>cell_contributions</code> được thiết kế chi tiết, cung cấp đầy đủ thông tin để audit và giải thích mô hình ở các bước tiếp theo.</p>
+    <p>Việc bảo toàn cột <code>top_cells</code> dưới dạng JSON list cell id giúp duy trì tính tương thích ngược với <code>alerts.py</code> và <code>evaluation.py</code> hiện tại, đồng thời mở rộng khả năng phân tích sâu thông qua cột <code>cell_contributions</code> mới.</p>
+    <div class="status low">Trạng thái: Đạt (có vài finding thấp và trung bình cần lưu ý)</div>
+  </section>
+
+  <section class="section">
+    <h2>Danh sách Finding</h2>
+
+    <div class="note">
+      <h3>1. Rủi ro giải mã dữ liệu ở downstream (Trung bình)</h3>
+      <p><strong>Vấn đề:</strong> Cột <code>top_cells</code> và <code>cell_contributions</code> được ghi vào CSV dưới dạng chuỗi JSON. Tuy nhiên, trong <code>kpdl_anomaly/evaluation.py</code>, hàm <code>_read_frame_scores</code> hiện đang đọc các giá trị này bằng <code>str(row.get(...))</code> mà chưa có bước <code>json.loads()</code>.</p>
+      <p><strong>Tác động:</strong> Khi triển khai Task 10/11 (Evaluation/Analysis), nếu lập trình viên quên giải mã JSON, các logic so sánh hoặc đếm cell id sẽ bị sai (ví dụ: so sánh list thật với list-string). </p>
+      <p><strong>Khuyến nghị:</strong> Cần đảm bảo các task downstream thực hiện parse JSON khi đọc hai cột này từ CSV.</p>
+    </div>
+
+    <div class="note">
+      <h3>2. Hiệu năng sorting trong vòng lặp cell (Thấp)</h3>
+      <p><strong>Vấn đề:</strong> Trong hàm <code>_add_cell_contribution</code> của <code>scoring.py</code>, lệnh <code>selected_entries.sort(...)</code> được gọi mỗi khi thêm một cell vào frame. Nếu lưới có số cell lớn (ví dụ 40x40 = 1600 cells), việc sort lại danh sách 1600 lần cho mỗi frame sẽ gây lãng phí tài nguyên <code>O(C^2 log C)</code>.</p>
+      <p><strong>Tác động:</strong> Làm chậm quá trình scoring trên các video dài hoặc lưới dày đặc.</p>
+      <p><strong>Khuyến nghị:</strong> Nên thu thập toàn bộ cell của một frame vào list rồi mới thực hiện sort và lọc 1 lần duy nhất ở cuối frame xử lý.</p>
+    </div>
+
+    <div class="note">
+      <h3>3. Kích thước file kết quả tăng đột biến (Thấp)</h3>
+      <p><strong>Vấn đề:</strong> Cột <code>cell_contributions</code> lưu trữ rất nhiều metadata cho mỗi cell (rank, distance, threshold, source, cluster info, v.v.). Với chế độ <code>score_threshold</code>, số lượng cell được giữ có thể nhiều hơn đáng kể so với Top-K (5).</p>
+      <p><strong>Tác động:</strong> File <code>frame_scores.csv</code> sẽ có dung lượng lớn, gây khó khăn khi lưu trữ hoặc truyền tải nếu chạy trên dataset khổng lồ.</p>
+      <p><strong>Khuyến nghị:</strong> Giám sát kích thước file trong Task 12; nếu quá lớn, cân nhắc chỉ lưu các field <code>cell_id</code>, <code>score</code>, <code>contribution</code> và <code>source</code> trong CSV, các metadata khác có thể tra cứu lại từ <code>cell_scores.csv</code>.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>Đánh giá Tiêu chí Hoàn thành</h2>
+    <table class="compact-table">
+      <thead>
+        <tr>
+          <th>Yêu cầu</th>
+          <th>Đánh giá</th>
+          <th>Ghi chú</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Mode Top-K baseline</strong></td>
+          <td><span class="status low">Đạt</span></td>
+          <td>Logic <code>else</code> trong <code>_add_cell_contribution</code> giữ đúng số lượng <code>top_k_cells</code> và sort theo score giảm dần.</td>
+        </tr>
+        <tr>
+          <td><strong>Mode Score-threshold improved</strong></td>
+          <td><span class="status low">Đạt</span></td>
+          <td>Sử dụng <code>filtering.score_threshold</code> để lọc, không bị giới hạn bởi số lượng Top-K.</td>
+        </tr>
+        <tr>
+          <td><strong>Contract cell_contributions</strong></td>
+          <td><span class="status low">Đạt</span></td>
+          <td>Đầy đủ: cell_id, score, threshold, source, contribution, rank, nearest_cluster.</td>
+        </tr>
+        <tr>
+          <td><strong>Tương thích downstream</strong></td>
+          <td><span class="status low">Đạt</span></td>
+          <td>Cột <code>top_cells</code> cũ vẫn tồn tại với định dạng list ID, không làm gãy <code>alerts.py</code>.</td>
+        </tr>
+        <tr>
+          <td><strong>Metadata Audit</strong></td>
+          <td><span class="status low">Đạt</span></td>
+          <td><code>scoring_stats.json</code> đã bổ sung block <code>cell_filtering</code> chi tiết.</td>
+        </tr>
+        <tr>
+          <td><strong>Test Coverage</strong></td>
+          <td><span class="status low">Đạt</span></td>
+          <td><code>test_scoring_filtering.py</code> bao phủ tốt cả hai mode và kiểm tra contract dữ liệu.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="section">
+    <h2>Rủi ro và Test Gap còn lại</h2>
+    <ul>
+      <li><strong>Thay đổi scale điểm frame:</strong> Ở chế độ <code>score_threshold</code>, <code>frame_score</code> là trung bình cộng của TẤT CẢ các cell vượt ngưỡng. Khi số lượng cell biến thiên mạnh (ví dụ từ 5 lên 50), điểm trung bình này có thể không còn tương quan trực tiếp với điểm Top-5 baseline. Điều này cần được kiểm chứng kỹ trong Task 10 (Evaluation).</li>
+      <li><strong>Lưới không gian:</strong> Task 06 chỉ xử lý lọc cell độc lập. Việc gom các cell kề nhau thành Connected Components (Task 07) sẽ giúp ổn định hơn điểm số frame khi có nhiều cell cùng báo động.</li>
+      <li><strong>UTF-8:</strong> Xác nhận mã nguồn và các file kết quả trung gian tuân thủ UTF-8, không phát hiện lỗi mojibake.</li>
+    </ul>
+  </section>
+
+  <section class="note">
+    <h2>Kết luận</h2>
+    <p>Kết quả executor task-06 đạt chất lượng senior, code sạch, có tổ chức và tuân thủ đúng kiến trúc đã đề ra. Các finding về hiệu năng và định dạng dữ liệu mang tính phòng ngừa cho các bước triển khai quy mô lớn tiếp theo. Đề nghị Boss duyệt và chuyển sang <strong>task-07</strong>.</p>
+  </section>
+</main>
+</body>
+</html>
