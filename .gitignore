@@ -4,9 +4,12 @@
 
 # Generated preprocessing outputs
 /outputs/
-/src/outputs/
+/src/outputs/weka/
+/src/outputs/preprocessed/
+/src/outputs/results/
 /src/doc/
 /src/agents-output/
+/src/tests/
 
 # External reference papers kept outside project docs
 /*.pdf

@@ -1,0 +1,31 @@
+{
+  "schema_version": "spec_5.rules.v1",
+  "fit_split": "train",
+  "rows_read": 2930688,
+  "rows_used": 2930688,
+  "invalid_rows": 0,
+  "features": {
+    "motion_magnitude_mean": {
+      "q20": 0.08062499761581421,
+      "q40": 0.15625,
+      "q60": 0.24937500059604645,
+      "q80": 0.6656249761581421,
+      "epsilon": 1e-12,
+      "zero_heavy": false,
+      "positive_q25": 0.09687499701976776,
+      "positive_q50": 0.19625000655651093,
+      "positive_q75": 0.47062501311302185
+    },
+    "motion_density": {
+      "q33": 0.0,
+      "q66": 0.0
+    },
+    "brightness_mean": {
+      "q33": 65.64749908447266,
+      "q66": 133.32000732421875
+    },
+    "brightness_delta_abs": {
+      "q80": 0.467498779296875
+    }
+  }
+}

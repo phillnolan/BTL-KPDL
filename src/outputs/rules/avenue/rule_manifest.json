@@ -1,0 +1,45 @@
+{
+  "schema_version": "spec_5.rules.v1",
+  "dataset": "avenue",
+  "created_at": "2026-06-12T14:50:56.857331+00:00",
+  "config_path": "configs\\avenue.yaml",
+  "source_model_dir": "C:\\Users\\Dell\\Desktop\\KPDL\\Project\\src\\outputs\\models\\avenue",
+  "train_feature_path": "C:\\Users\\Dell\\Desktop\\KPDL\\Project\\src\\outputs\\preprocessed\\avenue\\features_train.csv",
+  "feature_columns": [
+    "foreground_ratio",
+    "motion_magnitude_mean",
+    "motion_magnitude_std",
+    "motion_density",
+    "brightness_mean",
+    "brightness_delta"
+  ],
+  "token_schema": {
+    "tokens": [
+      "cell",
+      "cell_row",
+      "cell_col",
+      "motion",
+      "density",
+      "brightness",
+      "brightness_delta",
+      "cluster"
+    ],
+    "include_cell_token": true,
+    "include_cluster_token": true,
+    "include_brightness_token": true,
+    "include_direction_token": false
+  },
+  "num_transactions": 2930688,
+  "rows_read": 2930688,
+  "invalid_rows": 0,
+  "fallback_cluster_rows": 0,
+  "num_itemsets": 14232,
+  "num_rules": 200,
+  "min_support": 0.01,
+  "min_confidence": 0.6,
+  "min_lift": 1.05,
+  "weight_by": "confidence",
+  "max_itemset_size": 3,
+  "rare_support_floor": 0.001,
+  "warnings": []
+}

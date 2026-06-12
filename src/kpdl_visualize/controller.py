@@ -78,7 +78,6 @@ class VisualizationController:
         stats = read_json(paths.preprocess_stats)
         grid = read_json(paths.grid)
         preprocess_views.add_split_stats_figure(session, dataset=paths.dataset, stats=stats)
-        preprocess_views.add_grid_overview_figure(session, dataset=paths.dataset, grid=grid)
         if session.figure_count < session.max_figures:
             motion_cells = aggregate_cells(iter_feature_rows(paths.train_features), value_column="motion_density")
             preprocess_views.add_cell_heatmap_figure(
@@ -102,10 +101,7 @@ class VisualizationController:
 
     def _run_preprocess_full(self, paths: ArtifactPaths, session: FigureSession) -> None:
         stats = read_json(paths.preprocess_stats)
-        grid = read_json(paths.grid)
         preprocess_views.add_split_stats_figure(session, dataset=paths.dataset, stats=stats)
-        if session.remaining_slots > 0:
-            preprocess_views.add_grid_overview_figure(session, dataset=paths.dataset, grid=grid)
 
     def _run_train(self, paths: ArtifactPaths, session: FigureSession) -> None:
         manifest = read_json(paths.model_manifest)
@@ -202,7 +198,12 @@ class VisualizationController:
             fp_fn = read_json(paths.fp_fn_analysis)
             evaluate_views.add_fp_fn_summary_figure(session, dataset=paths.dataset, fp_fn_analysis=fp_fn)
         else:
-            session.add_warning(f"evaluate: optional fp_fn_analysis not found: {paths.fp_fn_analysis}")
+            evaluate_views.add_fp_fn_summary_from_metrics(
+                session,
+                dataset=paths.dataset,
+                metrics=metrics,
+                score_column=self.request.score_column,
+            )
 
     def _run_evaluate_full(self, paths: ArtifactPaths, session: FigureSession) -> None:
         metrics = read_json(paths.metrics)
@@ -223,6 +224,17 @@ class VisualizationController:
                 metrics=metrics,
                 score_column=self.request.score_column,
             )
+        if session.remaining_slots > 0:
+            if paths.fp_fn_analysis.exists():
+                fp_fn = read_json(paths.fp_fn_analysis)
+                evaluate_views.add_fp_fn_summary_figure(session, dataset=paths.dataset, fp_fn_analysis=fp_fn)
+            else:
+                evaluate_views.add_fp_fn_summary_from_metrics(
+                    session,
+                    dataset=paths.dataset,
+                    metrics=metrics,
+                    score_column=self.request.score_column,
+                )
 
 
 def _missing_required_files(paths: ArtifactPaths, stage: StageName) -> dict[str, Path]:

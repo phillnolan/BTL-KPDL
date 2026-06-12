@@ -1,0 +1,1216 @@
+{
+  "num_transactions": 477312,
+  "num_tokens": 242,
+  "tokens": [
+    {
+      "token": "density=low",
+      "count": 397483,
+      "support": 0.8327530001340842
+    },
+    {
+      "token": "brightness_delta=stable",
+      "count": 381879,
+      "support": 0.8000615949316171
+    },
+    {
+      "token": "cluster=C0",
+      "count": 269810,
+      "support": 0.5652696768570662
+    },
+    {
+      "token": "brightness=bright",
+      "count": 162284,
+      "support": 0.3399956422633414
+    },
+    {
+      "token": "brightness=dark",
+      "count": 157519,
+      "support": 0.3300126541968356
+    },
+    {
+      "token": "brightness=normal",
+      "count": 157509,
+      "support": 0.329991703539823
+    },
+    {
+      "token": "cluster=C1",
+      "count": 142231,
+      "support": 0.2979832897559668
+    },
+    {
+      "token": "motion=still",
+      "count": 96130,
+      "support": 0.20139866586216143
+    },
+    {
+      "token": "motion=fast",
+      "count": 95472,
+      "support": 0.2000201126307321
+    },
+    {
+      "token": "brightness_delta=changing",
+      "count": 95433,
+      "support": 0.19993840506838295
+    },
+    {
+      "token": "motion=medium",
+      "count": 95418,
+      "support": 0.19990697908286403
+    },
+    {
+      "token": "motion=very_fast",
+      "count": 95395,
+      "support": 0.19985879257173506
+    },
+    {
+      "token": "motion=slow",
+      "count": 94897,
+      "support": 0.19881544985250738
+    },
+    {
+      "token": "density=high",
+      "count": 79829,
+      "support": 0.1672469998659158
+    },
+    {
+      "token": "cell_row=00",
+      "count": 39776,
+      "support": 0.08333333333333333
+    },
+    {
+      "token": "cell_row=01",
+      "count": 39776,
+      "support": 0.08333333333333333
+    },
+    {
+      "token": "cell_row=02",
+      "count": 39776,
+      "support": 0.08333333333333333
+    },
+    {
+      "token": "cell_row=03",
+      "count": 39776,
+      "support": 0.08333333333333333
+    },
+    {
+      "token": "cell_row=04",
+      "count": 39776,
+      "support": 0.08333333333333333
+    },
+    {
+      "token": "cell_row=05",
+      "count": 39776,
+      "support": 0.08333333333333333
+    },
+    {
+      "token": "cell_row=06",
+      "count": 39776,
+      "support": 0.08333333333333333
+    },
+    {
+      "token": "cell_row=07",
+      "count": 39776,
+      "support": 0.08333333333333333
+    },
+    {
+      "token": "cell_row=08",
+      "count": 39776,
+      "support": 0.08333333333333333
+    },
+    {
+      "token": "cell_row=09",
+      "count": 39776,
+      "support": 0.08333333333333333
+    },
+    {
+      "token": "cell_row=10",
+      "count": 39776,
+      "support": 0.08333333333333333
+    },
+    {
+      "token": "cell_row=11",
+      "count": 39776,
+      "support": 0.08333333333333333
+    },
+    {
+      "token": "cluster=C2",
+      "count": 30280,
+      "support": 0.06343858943416465
+    },
+    {
+      "token": "cell_col=00",
+      "count": 29832,
+      "support": 0.0625
+    },
+    {
+      "token": "cell_col=01",
+      "count": 29832,
+      "support": 0.0625
+    },
+    {
+      "token": "cell_col=02",
+      "count": 29832,
+      "support": 0.0625
+    },
+    {
+      "token": "cell_col=03",
+      "count": 29832,
+      "support": 0.0625
+    },
+    {
+      "token": "cell_col=04",
+      "count": 29832,
+      "support": 0.0625
+    },
+    {
+      "token": "cell_col=05",
+      "count": 29832,
+      "support": 0.0625
+    },
+    {
+      "token": "cell_col=06",
+      "count": 29832,
+      "support": 0.0625
+    },
+    {
+      "token": "cell_col=07",
+      "count": 29832,
+      "support": 0.0625
+    },
+    {
+      "token": "cell_col=08",
+      "count": 29832,
+      "support": 0.0625
+    },
+    {
+      "token": "cell_col=09",
+      "count": 29832,
+      "support": 0.0625
+    },
+    {
+      "token": "cell_col=10",
+      "count": 29832,
+      "support": 0.0625
+    },
+    {
+      "token": "cell_col=11",
+      "count": 29832,
+      "support": 0.0625
+    },
+    {
+      "token": "cell_col=12",
+      "count": 29832,
+      "support": 0.0625
+    },
+    {
+      "token": "cell_col=13",
+      "count": 29832,
+      "support": 0.0625
+    },
+    {
+      "token": "cell_col=14",
+      "count": 29832,
+      "support": 0.0625
+    },
+    {
+      "token": "cell_col=15",
+      "count": 29832,
+      "support": 0.0625
+    },
+    {
+      "token": "cluster=C3",
+      "count": 16226,
+      "support": 0.03399453606865111
+    },
+    {
+      "token": "cluster=C4",
+      "count": 10307,
+      "support": 0.021593842182890854
+    },
+    {
+      "token": "cluster=C5",
+      "count": 4098,
+      "support": 0.008585579243765084
+    },
+    {
+      "token": "cell=00_00",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=00_01",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=00_02",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=00_03",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=00_04",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=00_05",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=00_06",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=00_07",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=00_08",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=00_09",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=00_10",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=00_11",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=00_12",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=00_13",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=00_14",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=00_15",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=01_00",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=01_01",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=01_02",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=01_03",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=01_04",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=01_05",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=01_06",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=01_07",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=01_08",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=01_09",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=01_10",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=01_11",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=01_12",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=01_13",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=01_14",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=01_15",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=02_00",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=02_01",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=02_02",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=02_03",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=02_04",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=02_05",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=02_06",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=02_07",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=02_08",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=02_09",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=02_10",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=02_11",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=02_12",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=02_13",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=02_14",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=02_15",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=03_00",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=03_01",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=03_02",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=03_03",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=03_04",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=03_05",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=03_06",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=03_07",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=03_08",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=03_09",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=03_10",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=03_11",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=03_12",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=03_13",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=03_14",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=03_15",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=04_00",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=04_01",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=04_02",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=04_03",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=04_04",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=04_05",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=04_06",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=04_07",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=04_08",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=04_09",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=04_10",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=04_11",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=04_12",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=04_13",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=04_14",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=04_15",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=05_00",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=05_01",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=05_02",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=05_03",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=05_04",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=05_05",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=05_06",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=05_07",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=05_08",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=05_09",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=05_10",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=05_11",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=05_12",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=05_13",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=05_14",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=05_15",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=06_00",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=06_01",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=06_02",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=06_03",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=06_04",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=06_05",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=06_06",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=06_07",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=06_08",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=06_09",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=06_10",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=06_11",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=06_12",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=06_13",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=06_14",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=06_15",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=07_00",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=07_01",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=07_02",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=07_03",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=07_04",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=07_05",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=07_06",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=07_07",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=07_08",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=07_09",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=07_10",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=07_11",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=07_12",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=07_13",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=07_14",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=07_15",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=08_00",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=08_01",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=08_02",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=08_03",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=08_04",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=08_05",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=08_06",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=08_07",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=08_08",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=08_09",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=08_10",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=08_11",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=08_12",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=08_13",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=08_14",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=08_15",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=09_00",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=09_01",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=09_02",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=09_03",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=09_04",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=09_05",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=09_06",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=09_07",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=09_08",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=09_09",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=09_10",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=09_11",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=09_12",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=09_13",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=09_14",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=09_15",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=10_00",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=10_01",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=10_02",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=10_03",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=10_04",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=10_05",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=10_06",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=10_07",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=10_08",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=10_09",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=10_10",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=10_11",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=10_12",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=10_13",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=10_14",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=10_15",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=11_00",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=11_01",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=11_02",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=11_03",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=11_04",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=11_05",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=11_06",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=11_07",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=11_08",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=11_09",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=11_10",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=11_11",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=11_12",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=11_13",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=11_14",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cell=11_15",
+      "count": 2486,
+      "support": 0.005208333333333333
+    },
+    {
+      "token": "cluster=C6",
+      "count": 1989,
+      "support": 0.004167085679806919
+    },
+    {
+      "token": "cluster=C7",
+      "count": 1188,
+      "support": 0.002488938053097345
+    },
+    {
+      "token": "cluster=C9",
+      "count": 615,
+      "support": 0.0012884654062751408
+    },
+    {
+      "token": "cluster=C8",
+      "count": 568,
+      "support": 0.0011899973183159024
+    }
+  ]
+}

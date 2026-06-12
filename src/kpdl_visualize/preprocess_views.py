@@ -32,27 +32,6 @@ def add_split_stats_figure(session: FigureSession, *, dataset: str, stats: dict[
     figure.tight_layout()
 
 
-def add_grid_overview_figure(session: FigureSession, *, dataset: str, grid: dict[str, Any]) -> None:
-    rows = int(grid.get("rows", 0) or 0)
-    cols = int(grid.get("cols", 0) or 0)
-    if rows <= 0 or cols <= 0:
-        session.add_warning("preprocess: grid.json has invalid rows/cols.")
-        return
-    result = session.new_figure(title=f"{dataset} grid overview ({rows}x{cols})", stage="preprocess")
-    if result is None:
-        return
-    figure, axes = result
-    data = np.ones((rows, cols), dtype=float)
-    axes.imshow(data, cmap="Greys", vmin=0.0, vmax=1.0)
-    axes.set_xticks(np.arange(-0.5, cols, 1), minor=True)
-    axes.set_yticks(np.arange(-0.5, rows, 1), minor=True)
-    axes.grid(which="minor", color="black", linewidth=0.4)
-    axes.tick_params(which="both", bottom=False, left=False, labelbottom=False, labelleft=False)
-    axes.set_xlabel(f"{grid.get('resized_width', '?')} px wide")
-    axes.set_ylabel(f"{grid.get('resized_height', '?')} px high")
-    figure.tight_layout()
-
-
 def add_cell_heatmap_figure(
     session: FigureSession,
     *,

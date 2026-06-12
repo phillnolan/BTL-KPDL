@@ -1,0 +1,2591 @@
+[
+  {
+    "antecedent": [
+      "cell_row=07",
+      "cluster=C1"
+    ],
+    "consequent": [
+      "density=high"
+    ],
+    "support": 0.01862303901850362,
+    "confidence": 1.0,
+    "lift": 5.979180498315149,
+    "rule_id": "R0001"
+  },
+  {
+    "antecedent": [
+      "cell_row=07",
+      "cluster=C1"
+    ],
+    "consequent": [
+      "motion=very_fast"
+    ],
+    "support": 0.01862303901850362,
+    "confidence": 1.0,
+    "lift": 5.003532679909848,
+    "rule_id": "R0002"
+  },
+  {
+    "antecedent": [
+      "cell_row=08",
+      "motion=slow"
+    ],
+    "consequent": [
+      "brightness=bright"
+    ],
+    "support": 0.017942142665593994,
+    "confidence": 1.0,
+    "lift": 2.941214167755293,
+    "rule_id": "R0003"
+  },
+  {
+    "antecedent": [
+      "cell_row=07",
+      "density=low"
+    ],
+    "consequent": [
+      "cluster=C0"
+    ],
+    "support": 0.04728563287744704,
+    "confidence": 1.0,
+    "lift": 1.769067121307587,
+    "rule_id": "R0004"
+  },
+  {
+    "antecedent": [
+      "cell_row=07",
+      "motion=fast"
+    ],
+    "consequent": [
+      "cluster=C0"
+    ],
+    "support": 0.019333266291230892,
+    "confidence": 1.0,
+    "lift": 1.769067121307587,
+    "rule_id": "R0005"
+  },
+  {
+    "antecedent": [
+      "cell_row=07",
+      "motion=medium"
+    ],
+    "consequent": [
+      "cluster=C0"
+    ],
+    "support": 0.014319774068114776,
+    "confidence": 1.0,
+    "lift": 1.769067121307587,
+    "rule_id": "R0006"
+  },
+  {
+    "antecedent": [
+      "cell_row=00"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.08333333333333333,
+    "confidence": 1.0,
+    "lift": 1.2008362621797664,
+    "rule_id": "R0007"
+  },
+  {
+    "antecedent": [
+      "cell_row=01"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.08333333333333333,
+    "confidence": 1.0,
+    "lift": 1.2008362621797664,
+    "rule_id": "R0008"
+  },
+  {
+    "antecedent": [
+      "cell_row=02"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.08333333333333333,
+    "confidence": 1.0,
+    "lift": 1.2008362621797664,
+    "rule_id": "R0009"
+  },
+  {
+    "antecedent": [
+      "cell_row=03"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.08333333333333333,
+    "confidence": 1.0,
+    "lift": 1.2008362621797664,
+    "rule_id": "R0010"
+  },
+  {
+    "antecedent": [
+      "brightness_delta=stable",
+      "cell_row=00"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.0823989340305712,
+    "confidence": 1.0,
+    "lift": 1.2008362621797664,
+    "rule_id": "R0011"
+  },
+  {
+    "antecedent": [
+      "brightness_delta=stable",
+      "cell_row=01"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.08208467417538214,
+    "confidence": 1.0,
+    "lift": 1.2008362621797664,
+    "rule_id": "R0012"
+  },
+  {
+    "antecedent": [
+      "brightness_delta=stable",
+      "cell_row=02"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.0817641291230893,
+    "confidence": 1.0,
+    "lift": 1.2008362621797664,
+    "rule_id": "R0013"
+  },
+  {
+    "antecedent": [
+      "brightness_delta=stable",
+      "cell_row=03"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.08160699919549477,
+    "confidence": 1.0,
+    "lift": 1.2008362621797664,
+    "rule_id": "R0014"
+  },
+  {
+    "antecedent": [
+      "brightness=dark",
+      "cell_row=02"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.078125,
+    "confidence": 1.0,
+    "lift": 1.2008362621797664,
+    "rule_id": "R0015"
+  },
+  {
+    "antecedent": [
+      "brightness=dark",
+      "cell_row=01"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.0772681181281845,
+    "confidence": 1.0,
+    "lift": 1.2008362621797664,
+    "rule_id": "R0016"
+  },
+  {
+    "antecedent": [
+      "brightness=dark",
+      "cell_row=03"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.056051387771520515,
+    "confidence": 1.0,
+    "lift": 1.2008362621797664,
+    "rule_id": "R0017"
+  },
+  {
+    "antecedent": [
+      "cell_row=00",
+      "cluster=C0"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.054861390453204616,
+    "confidence": 1.0,
+    "lift": 1.2008362621797664,
+    "rule_id": "R0018"
+  },
+  {
+    "antecedent": [
+      "brightness=normal",
+      "cell_row=00"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.04500829646017699,
+    "confidence": 1.0,
+    "lift": 1.2008362621797664,
+    "rule_id": "R0019"
+  },
+  {
+    "antecedent": [
+      "brightness=dark",
+      "cell_row=00"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.03832503687315634,
+    "confidence": 1.0,
+    "lift": 1.2008362621797664,
+    "rule_id": "R0020"
+  },
+  {
+    "antecedent": [
+      "cell_row=00",
+      "motion=still"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.03676211786001609,
+    "confidence": 1.0,
+    "lift": 1.2008362621797664,
+    "rule_id": "R0021"
+  },
+  {
+    "antecedent": [
+      "cell_row=03",
+      "cluster=C0"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.03423965875569858,
+    "confidence": 1.0,
+    "lift": 1.2008362621797664,
+    "rule_id": "R0022"
+  },
+  {
+    "antecedent": [
+      "cell_row=01",
+      "cluster=C0"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.030598434566908018,
+    "confidence": 1.0,
+    "lift": 1.2008362621797664,
+    "rule_id": "R0023"
+  },
+  {
+    "antecedent": [
+      "cell_row=01",
+      "motion=still"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.029890302359882007,
+    "confidence": 1.0,
+    "lift": 1.2008362621797664,
+    "rule_id": "R0024"
+  },
+  {
+    "antecedent": [
+      "cell_row=03",
+      "motion=fast"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.028538984982569054,
+    "confidence": 1.0,
+    "lift": 1.2008362621797664,
+    "rule_id": "R0025"
+  },
+  {
+    "antecedent": [
+      "cell_row=02",
+      "cluster=C1"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.028425851434700992,
+    "confidence": 1.0,
+    "lift": 1.2008362621797664,
+    "rule_id": "R0026"
+  },
+  {
+    "antecedent": [
+      "cell_row=02",
+      "cluster=C0"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.028333668543845534,
+    "confidence": 1.0,
+    "lift": 1.2008362621797664,
+    "rule_id": "R0027"
+  },
+  {
+    "antecedent": [
+      "brightness=normal",
+      "cell_row=03"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.027281945561812817,
+    "confidence": 1.0,
+    "lift": 1.2008362621797664,
+    "rule_id": "R0028"
+  },
+  {
+    "antecedent": [
+      "brightness=normal",
+      "motion=still"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.0265423873692679,
+    "confidence": 1.0,
+    "lift": 1.2008362621797664,
+    "rule_id": "R0029"
+  },
+  {
+    "antecedent": [
+      "cell_row=09",
+      "motion=still"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.02633288079914186,
+    "confidence": 1.0,
+    "lift": 1.2008362621797664,
+    "rule_id": "R0030"
+  },
+  {
+    "antecedent": [
+      "cell_row=02",
+      "motion=still"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.025970434432823812,
+    "confidence": 1.0,
+    "lift": 1.2008362621797664,
+    "rule_id": "R0031"
+  },
+  {
+    "antecedent": [
+      "cell_row=03",
+      "motion=medium"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.0250402252614642,
+    "confidence": 1.0,
+    "lift": 1.2008362621797664,
+    "rule_id": "R0032"
+  },
+  {
+    "antecedent": [
+      "cell_row=01",
+      "cluster=C1"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.024464082193617592,
+    "confidence": 1.0,
+    "lift": 1.2008362621797664,
+    "rule_id": "R0033"
+  },
+  {
+    "antecedent": [
+      "cell_row=01",
+      "motion=slow"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.024422180879592383,
+    "confidence": 1.0,
+    "lift": 1.2008362621797664,
+    "rule_id": "R0034"
+  },
+  {
+    "antecedent": [
+      "cell_row=00",
+      "motion=slow"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.02216160498793242,
+    "confidence": 1.0,
+    "lift": 1.2008362621797664,
+    "rule_id": "R0035"
+  },
+  {
+    "antecedent": [
+      "cell_row=00",
+      "cluster=C1"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.022010760257441673,
+    "confidence": 1.0,
+    "lift": 1.2008362621797664,
+    "rule_id": "R0036"
+  },
+  {
+    "antecedent": [
+      "cell_row=03",
+      "cluster=C1"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.02172583132207026,
+    "confidence": 1.0,
+    "lift": 1.2008362621797664,
+    "rule_id": "R0037"
+  },
+  {
+    "antecedent": [
+      "cell_row=02",
+      "motion=slow"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.0202320494770716,
+    "confidence": 1.0,
+    "lift": 1.2008362621797664,
+    "rule_id": "R0038"
+  },
+  {
+    "antecedent": [
+      "cell_row=01",
+      "motion=medium"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.0193751676052561,
+    "confidence": 1.0,
+    "lift": 1.2008362621797664,
+    "rule_id": "R0039"
+  },
+  {
+    "antecedent": [
+      "cell_row=02",
+      "motion=medium"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.018218691338160366,
+    "confidence": 1.0,
+    "lift": 1.2008362621797664,
+    "rule_id": "R0040"
+  },
+  {
+    "antecedent": [
+      "cell_row=08",
+      "motion=slow"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.017942142665593994,
+    "confidence": 1.0,
+    "lift": 1.2008362621797664,
+    "rule_id": "R0041"
+  },
+  {
+    "antecedent": [
+      "cell_row=02",
+      "motion=fast"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.017686544650040225,
+    "confidence": 1.0,
+    "lift": 1.2008362621797664,
+    "rule_id": "R0042"
+  },
+  {
+    "antecedent": [
+      "cell_row=11",
+      "motion=still"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.01723610552426924,
+    "confidence": 1.0,
+    "lift": 1.2008362621797664,
+    "rule_id": "R0043"
+  },
+  {
+    "antecedent": [
+      "cell_row=03",
+      "motion=slow"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.01610057991418611,
+    "confidence": 1.0,
+    "lift": 1.2008362621797664,
+    "rule_id": "R0044"
+  },
+  {
+    "antecedent": [
+      "cell_col=02",
+      "motion=still"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.015964400643604184,
+    "confidence": 1.0,
+    "lift": 1.2008362621797664,
+    "rule_id": "R0045"
+  },
+  {
+    "antecedent": [
+      "cell_col=07",
+      "motion=still"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.015597764145883614,
+    "confidence": 1.0,
+    "lift": 1.2008362621797664,
+    "rule_id": "R0046"
+  },
+  {
+    "antecedent": [
+      "cell_row=00",
+      "motion=medium"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.015174560874229016,
+    "confidence": 1.0,
+    "lift": 1.2008362621797664,
+    "rule_id": "R0047"
+  },
+  {
+    "antecedent": [
+      "cell_col=08",
+      "motion=still"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.014684315500134085,
+    "confidence": 1.0,
+    "lift": 1.2008362621797664,
+    "rule_id": "R0048"
+  },
+  {
+    "antecedent": [
+      "cell_col=09",
+      "motion=still"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.014137503352105122,
+    "confidence": 1.0,
+    "lift": 1.2008362621797664,
+    "rule_id": "R0049"
+  },
+  {
+    "antecedent": [
+      "cell_col=03",
+      "motion=still"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.014051605658353446,
+    "confidence": 1.0,
+    "lift": 1.2008362621797664,
+    "rule_id": "R0050"
+  },
+  {
+    "antecedent": [
+      "cell_col=00",
+      "motion=still"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.01390914119066774,
+    "confidence": 1.0,
+    "lift": 1.2008362621797664,
+    "rule_id": "R0051"
+  },
+  {
+    "antecedent": [
+      "cell_col=04",
+      "motion=still"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.013825338562617324,
+    "confidence": 1.0,
+    "lift": 1.2008362621797664,
+    "rule_id": "R0052"
+  },
+  {
+    "antecedent": [
+      "cell_col=10",
+      "motion=still"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.013494318181818182,
+    "confidence": 1.0,
+    "lift": 1.2008362621797664,
+    "rule_id": "R0053"
+  },
+  {
+    "antecedent": [
+      "cell_row=03",
+      "motion=still"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.012386028425851434,
+    "confidence": 1.0,
+    "lift": 1.2008362621797664,
+    "rule_id": "R0054"
+  },
+  {
+    "antecedent": [
+      "cell_row=01",
+      "cluster=C2"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.01187902252614642,
+    "confidence": 1.0,
+    "lift": 1.2008362621797664,
+    "rule_id": "R0055"
+  },
+  {
+    "antecedent": [
+      "cell_row=02",
+      "cluster=C2"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.011730272861356932,
+    "confidence": 1.0,
+    "lift": 1.2008362621797664,
+    "rule_id": "R0056"
+  },
+  {
+    "antecedent": [
+      "cell_row=03",
+      "cluster=C2"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.011671611021721642,
+    "confidence": 1.0,
+    "lift": 1.2008362621797664,
+    "rule_id": "R0057"
+  },
+  {
+    "antecedent": [
+      "cell_col=14",
+      "motion=slow"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.011336400509519978,
+    "confidence": 1.0,
+    "lift": 1.2008362621797664,
+    "rule_id": "R0058"
+  },
+  {
+    "antecedent": [
+      "cell_col=12",
+      "motion=slow"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.010781208098685975,
+    "confidence": 1.0,
+    "lift": 1.2008362621797664,
+    "rule_id": "R0059"
+  },
+  {
+    "antecedent": [
+      "cell_col=13",
+      "motion=slow"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.010408286403861626,
+    "confidence": 1.0,
+    "lift": 1.2008362621797664,
+    "rule_id": "R0060"
+  },
+  {
+    "antecedent": [
+      "cluster=C3",
+      "motion=still"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.010408286403861626,
+    "confidence": 1.0,
+    "lift": 1.2008362621797664,
+    "rule_id": "R0061"
+  },
+  {
+    "antecedent": [
+      "cell_col=11",
+      "motion=still"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.010064695628854921,
+    "confidence": 1.0,
+    "lift": 1.2008362621797664,
+    "rule_id": "R0062"
+  },
+  {
+    "antecedent": [
+      "brightness=dark",
+      "motion=still"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.0925809533386967,
+    "confidence": 0.9999773709578874,
+    "lift": 1.200809088405419,
+    "rule_id": "R0063"
+  },
+  {
+    "antecedent": [
+      "cluster=C1",
+      "motion=still"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.08558133883078574,
+    "confidence": 0.9999755201958385,
+    "lift": 1.200806865943238,
+    "rule_id": "R0064"
+  },
+  {
+    "antecedent": [
+      "cluster=C0",
+      "motion=still"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.08140796795387503,
+    "confidence": 0.9999742652735601,
+    "lift": 1.20080535898706,
+    "rule_id": "R0065"
+  },
+  {
+    "antecedent": [
+      "motion=still"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.20139238066505766,
+    "confidence": 0.9999687922604806,
+    "lift": 1.2007987867944907,
+    "rule_id": "R0066"
+  },
+  {
+    "antecedent": [
+      "brightness_delta=stable",
+      "motion=still"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.2011682086350228,
+    "confidence": 0.9999687574851859,
+    "lift": 1.2007987450350557,
+    "rule_id": "R0067"
+  },
+  {
+    "antecedent": [
+      "brightness=bright",
+      "motion=still"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.08226903995709306,
+    "confidence": 0.9999490705373059,
+    "lift": 1.20077510423415,
+    "rule_id": "R0068"
+  },
+  {
+    "antecedent": [
+      "cell_row=09",
+      "motion=slow"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.02708500938589434,
+    "confidence": 0.999922654497641,
+    "lift": 1.200743382895817,
+    "rule_id": "R0069"
+  },
+  {
+    "antecedent": [
+      "cell_row=10",
+      "motion=slow"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.025980909761330117,
+    "confidence": 0.9999193678438962,
+    "lift": 1.2007394361628192,
+    "rule_id": "R0070"
+  },
+  {
+    "antecedent": [
+      "cell_row=09",
+      "cluster=C0"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.04517590171627782,
+    "confidence": 0.9999072571296082,
+    "lift": 1.200724893177941,
+    "rule_id": "R0071"
+  },
+  {
+    "antecedent": [
+      "cell_row=10",
+      "motion=medium"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.019331171225529634,
+    "confidence": 0.9998916341569138,
+    "lift": 1.2007061325458066,
+    "rule_id": "R0072"
+  },
+  {
+    "antecedent": [
+      "cluster=C2",
+      "motion=still"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.01664739206221507,
+    "confidence": 0.9998741663520825,
+    "lift": 1.2006851565723446,
+    "rule_id": "R0073"
+  },
+  {
+    "antecedent": [
+      "cell_col=07",
+      "motion=still"
+    ],
+    "consequent": [
+      "brightness_delta=stable"
+    ],
+    "support": 0.015595669080182355,
+    "confidence": 0.9998656816655475,
+    "lift": 1.2497358803368233,
+    "rule_id": "R0074"
+  },
+  {
+    "antecedent": [
+      "cell_row=11",
+      "motion=medium"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.01557471842316975,
+    "confidence": 0.9998655010087424,
+    "lift": 1.2006747509138376,
+    "rule_id": "R0075"
+  },
+  {
+    "antecedent": [
+      "cell_col=01",
+      "motion=still"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.015019526012335747,
+    "confidence": 0.999860529986053,
+    "lift": 1.200668781529532,
+    "rule_id": "R0076"
+  },
+  {
+    "antecedent": [
+      "cell_row=10",
+      "motion=still"
+    ],
+    "consequent": [
+      "brightness_delta=stable"
+    ],
+    "support": 0.029498525073746312,
+    "confidence": 0.9998579747195,
+    "lift": 1.2497262473959394,
+    "rule_id": "R0077"
+  },
+  {
+    "antecedent": [
+      "cell_row=10",
+      "motion=still"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.029498525073746312,
+    "confidence": 0.9998579747195,
+    "lift": 1.2006657130727956,
+    "rule_id": "R0078"
+  },
+  {
+    "antecedent": [
+      "cell_col=05",
+      "motion=still"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.014300918476803433,
+    "confidence": 0.9998535227772081,
+    "lift": 1.2006603670190543,
+    "rule_id": "R0079"
+  },
+  {
+    "antecedent": [
+      "cell_col=06",
+      "motion=still"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.013875620139447573,
+    "confidence": 0.9998490338164251,
+    "lift": 1.2006549765121666,
+    "rule_id": "R0080"
+  },
+  {
+    "antecedent": [
+      "brightness_delta=stable",
+      "cell_row=11"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.0807165962724591,
+    "confidence": 0.999844289310461,
+    "lift": 1.2006492791373589,
+    "rule_id": "R0081"
+  },
+  {
+    "antecedent": [
+      "brightness=bright",
+      "motion=slow"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.09380237664253151,
+    "confidence": 0.9998436802143813,
+    "lift": 1.2006485477126991,
+    "rule_id": "R0082"
+  },
+  {
+    "antecedent": [
+      "cell_col=08",
+      "motion=slow"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.01337070930544382,
+    "confidence": 0.9998433338555539,
+    "lift": 1.2006481317924595,
+    "rule_id": "R0083"
+  },
+  {
+    "antecedent": [
+      "cell_row=11",
+      "motion=fast"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.026358021587556985,
+    "confidence": 0.9998410553921958,
+    "lift": 1.200645395731037,
+    "rule_id": "R0084"
+  },
+  {
+    "antecedent": [
+      "cell_col=10",
+      "motion=slow"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.013150727406811478,
+    "confidence": 0.9998407136030583,
+    "lift": 1.2006449852982466,
+    "rule_id": "R0085"
+  },
+  {
+    "antecedent": [
+      "cell_col=07",
+      "motion=slow"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.01305644945025476,
+    "confidence": 0.9998395636130274,
+    "lift": 1.2006436043485165,
+    "rule_id": "R0086"
+  },
+  {
+    "antecedent": [
+      "cell_col=10",
+      "motion=medium"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.012756855054974524,
+    "confidence": 0.9998357963875205,
+    "lift": 1.20063908052752,
+    "rule_id": "R0087"
+  },
+  {
+    "antecedent": [
+      "cell_row=04",
+      "motion=still"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.011946064628586753,
+    "confidence": 0.9998246536910399,
+    "lift": 1.2006256999735276,
+    "rule_id": "R0088"
+  },
+  {
+    "antecedent": [
+      "brightness_delta=stable",
+      "cell_row=10"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.08183745642263342,
+    "confidence": 0.9998208298139191,
+    "lift": 1.2006211081232188,
+    "rule_id": "R0089"
+  },
+  {
+    "antecedent": [
+      "brightness_delta=stable",
+      "cell_row=09"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.08134721104853848,
+    "confidence": 0.9998197502253121,
+    "lift": 1.2006198117140714,
+    "rule_id": "R0090"
+  },
+  {
+    "antecedent": [
+      "brightness=dark",
+      "motion=slow"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.07446911035130062,
+    "confidence": 0.9998031053105312,
+    "lift": 1.2005998238968214,
+    "rule_id": "R0091"
+  },
+  {
+    "antecedent": [
+      "brightness_delta=stable",
+      "motion=slow"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.19660515553767766,
+    "confidence": 0.9997975730068932,
+    "lift": 1.2005931805059995,
+    "rule_id": "R0092"
+  },
+  {
+    "antecedent": [
+      "cell_col=15",
+      "motion=slow"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.010094026548672566,
+    "confidence": 0.9997924880680639,
+    "lift": 1.2005870743270624,
+    "rule_id": "R0093"
+  },
+  {
+    "antecedent": [
+      "cell_row=09",
+      "motion=medium"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.02011472579780102,
+    "confidence": 0.9997917317504947,
+    "lift": 1.2005861661134996,
+    "rule_id": "R0094"
+  },
+  {
+    "antecedent": [
+      "cell_row=11",
+      "motion=slow"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.017242390721373024,
+    "confidence": 0.9997570456754131,
+    "lift": 1.200544513816749,
+    "rule_id": "R0095"
+  },
+  {
+    "antecedent": [
+      "motion=slow"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.1987609781442746,
+    "confidence": 0.9997260187361033,
+    "lift": 1.2005072555429213,
+    "rule_id": "R0096"
+  },
+  {
+    "antecedent": [
+      "cell_col=14",
+      "motion=medium"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.015187131268436578,
+    "confidence": 0.9997241759757275,
+    "lift": 1.2005050426894395,
+    "rule_id": "R0097"
+  },
+  {
+    "antecedent": [
+      "cluster=C2",
+      "motion=slow"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.015053047063555914,
+    "confidence": 0.9997217197718102,
+    "lift": 1.2005020931907082,
+    "rule_id": "R0098"
+  },
+  {
+    "antecedent": [
+      "cell_row=08",
+      "motion=medium"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.022061041834271922,
+    "confidence": 0.9997151808601538,
+    "lift": 1.200494241028476,
+    "rule_id": "R0099"
+  },
+  {
+    "antecedent": [
+      "cell_col=03",
+      "motion=slow"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.014407766827567713,
+    "confidence": 0.9997092600668702,
+    "lift": 1.2004871311252003,
+    "rule_id": "R0100"
+  },
+  {
+    "antecedent": [
+      "cluster=C0",
+      "motion=slow"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.12904976200053633,
+    "confidence": 0.9997078633449646,
+    "lift": 1.2004854538908878,
+    "rule_id": "R0101"
+  },
+  {
+    "antecedent": [
+      "cell_col=05",
+      "motion=slow"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.013827433628318585,
+    "confidence": 0.9996970614965163,
+    "lift": 1.2004724826395725,
+    "rule_id": "R0102"
+  },
+  {
+    "antecedent": [
+      "cluster=C2",
+      "motion=medium"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.013582310941271119,
+    "confidence": 0.999691595990748,
+    "lift": 1.2004659194620548,
+    "rule_id": "R0103"
+  },
+  {
+    "antecedent": [
+      "cell_col=09",
+      "motion=slow"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.013576025744167337,
+    "confidence": 0.9996914532551682,
+    "lift": 1.2004657480599947,
+    "rule_id": "R0104"
+  },
+  {
+    "antecedent": [
+      "cell_col=06",
+      "motion=slow"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.01353831456154465,
+    "confidence": 0.999690594059406,
+    "lift": 1.2004647163065671,
+    "rule_id": "R0105"
+  },
+  {
+    "antecedent": [
+      "cluster=C1",
+      "motion=slow"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.04000737463126844,
+    "confidence": 0.9996858967647367,
+    "lift": 1.2004590756247941,
+    "rule_id": "R0106"
+  },
+  {
+    "antecedent": [
+      "cell_col=02",
+      "motion=slow"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.013224054706355591,
+    "confidence": 0.9996832435856826,
+    "lift": 1.2004558895911759,
+    "rule_id": "R0107"
+  },
+  {
+    "antecedent": [
+      "cell_col=04",
+      "motion=slow"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.013150727406811478,
+    "confidence": 0.9996814779423475,
+    "lift": 1.2004537693426331,
+    "rule_id": "R0108"
+  },
+  {
+    "antecedent": [
+      "cell_row=03",
+      "motion=still"
+    ],
+    "consequent": [
+      "brightness_delta=stable"
+    ],
+    "support": 0.012381838294448914,
+    "confidence": 0.999661705006766,
+    "lift": 1.2494809291429732,
+    "rule_id": "R0109"
+  },
+  {
+    "antecedent": [
+      "cell_col=00",
+      "motion=slow"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.011229552158755698,
+    "confidence": 0.9996270048489369,
+    "lift": 1.2003883560767523,
+    "rule_id": "R0110"
+  },
+  {
+    "antecedent": [
+      "brightness=dark",
+      "cell_col=02"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.015625,
+    "confidence": 0.9995979091274629,
+    "lift": 1.2003534168793322,
+    "rule_id": "R0111"
+  },
+  {
+    "antecedent": [
+      "cell_col=01",
+      "motion=still"
+    ],
+    "consequent": [
+      "brightness_delta=stable"
+    ],
+    "support": 0.015015335880933227,
+    "confidence": 0.999581589958159,
+    "lift": 1.24938079304206,
+    "rule_id": "R0112"
+  },
+  {
+    "antecedent": [
+      "brightness=bright",
+      "motion=medium"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.08589978881737731,
+    "confidence": 0.9995124448453232,
+    "lift": 1.2002507882702176,
+    "rule_id": "R0113"
+  },
+  {
+    "antecedent": [
+      "cell_col=05",
+      "motion=medium"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.012122050147492625,
+    "confidence": 0.9994817757816549,
+    "lift": 1.2002139597464376,
+    "rule_id": "R0114"
+  },
+  {
+    "antecedent": [
+      "brightness_delta=stable",
+      "motion=medium"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.19235636229552158,
+    "confidence": 0.999477477085193,
+    "lift": 1.200208797715846,
+    "rule_id": "R0115"
+  },
+  {
+    "antecedent": [
+      "cell_row=04",
+      "motion=still"
+    ],
+    "consequent": [
+      "brightness_delta=stable"
+    ],
+    "support": 0.011941874497184231,
+    "confidence": 0.9994739610731194,
+    "lift": 1.2492462672933906,
+    "rule_id": "R0116"
+  },
+  {
+    "antecedent": [
+      "cell_col=11",
+      "motion=slow"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.01171979753285063,
+    "confidence": 0.9994639985706628,
+    "lift": 1.200192612226838,
+    "rule_id": "R0117"
+  },
+  {
+    "antecedent": [
+      "brightness=dark",
+      "motion=medium"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.07285800482703138,
+    "confidence": 0.9994539445322603,
+    "lift": 1.200180538972943,
+    "rule_id": "R0118"
+  },
+  {
+    "antecedent": [
+      "cell_row=08",
+      "motion=medium"
+    ],
+    "consequent": [
+      "brightness=bright"
+    ],
+    "support": 0.022054756637168143,
+    "confidence": 0.9994303617203076,
+    "lift": 2.939538739576566,
+    "rule_id": "R0119"
+  },
+  {
+    "antecedent": [
+      "cell_col=08",
+      "motion=still"
+    ],
+    "consequent": [
+      "brightness_delta=stable"
+    ],
+    "support": 0.014675935237329043,
+    "confidence": 0.9994293051790555,
+    "lift": 1.2491904517232562,
+    "rule_id": "R0120"
+  },
+  {
+    "antecedent": [
+      "cell_col=07",
+      "motion=medium"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.010785398230088495,
+    "confidence": 0.9994175888177053,
+    "lift": 1.2001368817125677,
+    "rule_id": "R0121"
+  },
+  {
+    "antecedent": [
+      "cluster=C3",
+      "motion=still"
+    ],
+    "consequent": [
+      "brightness_delta=stable"
+    ],
+    "support": 0.010402001206757844,
+    "confidence": 0.9993961352657005,
+    "lift": 1.249148992523658,
+    "rule_id": "R0122"
+  },
+  {
+    "antecedent": [
+      "cell_col=15",
+      "motion=medium"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.013833718825422366,
+    "confidence": 0.999394581504465,
+    "lift": 1.2001092536965337,
+    "rule_id": "R0123"
+  },
+  {
+    "antecedent": [
+      "cell_col=11",
+      "motion=medium"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.012981027085009386,
+    "confidence": 0.9993548387096773,
+    "lift": 1.2000615291073922,
+    "rule_id": "R0124"
+  },
+  {
+    "antecedent": [
+      "cell_row=02",
+      "motion=still"
+    ],
+    "consequent": [
+      "brightness_delta=stable"
+    ],
+    "support": 0.02595367390721373,
+    "confidence": 0.9993546305259762,
+    "lift": 1.2490971155931976,
+    "rule_id": "R0125"
+  },
+  {
+    "antecedent": [
+      "cell_col=12",
+      "motion=medium"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.01278828104049343,
+    "confidence": 0.9993451211525868,
+    "lift": 1.200049859912458,
+    "rule_id": "R0126"
+  },
+  {
+    "antecedent": [
+      "cell_col=04",
+      "motion=medium"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.012566204076159828,
+    "confidence": 0.9993335554815062,
+    "lift": 1.200035971435228,
+    "rule_id": "R0127"
+  },
+  {
+    "antecedent": [
+      "brightness=dark",
+      "motion=still"
+    ],
+    "consequent": [
+      "brightness_delta=stable"
+    ],
+    "support": 0.09252019643336015,
+    "confidence": 0.9993211287366206,
+    "lift": 1.249055241580537,
+    "rule_id": "R0128"
+  },
+  {
+    "antecedent": [
+      "cell_col=06",
+      "motion=medium"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.011920923840171628,
+    "confidence": 0.9992975061468213,
+    "lift": 1.199992682086911,
+    "rule_id": "R0129"
+  },
+  {
+    "antecedent": [
+      "cell_col=09",
+      "motion=still"
+    ],
+    "consequent": [
+      "brightness_delta=stable"
+    ],
+    "support": 0.01412702802359882,
+    "confidence": 0.9992590397154713,
+    "lift": 1.2489776362792167,
+    "rule_id": "R0130"
+  },
+  {
+    "antecedent": [
+      "cluster=C1",
+      "motion=still"
+    ],
+    "consequent": [
+      "brightness_delta=stable"
+    ],
+    "support": 0.0855142967283454,
+    "confidence": 0.9991921664626683,
+    "lift": 1.2488940511487385,
+    "rule_id": "R0131"
+  },
+  {
+    "antecedent": [
+      "cell_col=13",
+      "motion=medium"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.012911889916867793,
+    "confidence": 0.999189364461738,
+    "lift": 1.1998628216300096,
+    "rule_id": "R0132"
+  },
+  {
+    "antecedent": [
+      "brightness=normal",
+      "motion=slow"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.03048949115044248,
+    "confidence": 0.9991761071060762,
+    "lift": 1.1998469017165903,
+    "rule_id": "R0133"
+  },
+  {
+    "antecedent": [
+      "motion=medium"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.1997393738267632,
+    "confidence": 0.9991615837682618,
+    "lift": 1.1998294615658949,
+    "rule_id": "R0134"
+  },
+  {
+    "antecedent": [
+      "cell_col=08",
+      "motion=medium"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.01198796594261196,
+    "confidence": 0.99912694255282,
+    "lift": 1.1997878631382264,
+    "rule_id": "R0135"
+  },
+  {
+    "antecedent": [
+      "cell_col=01",
+      "motion=slow"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.011889497854652722,
+    "confidence": 0.9991197183098592,
+    "lift": 1.1997791880053124,
+    "rule_id": "R0136"
+  },
+  {
+    "antecedent": [
+      "cell_col=00",
+      "motion=medium"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.011711417270045588,
+    "confidence": 0.999106344950849,
+    "lift": 1.1997631287908657,
+    "rule_id": "R0137"
+  },
+  {
+    "antecedent": [
+      "cell_col=06",
+      "motion=still"
+    ],
+    "consequent": [
+      "brightness_delta=stable"
+    ],
+    "support": 0.013865144810941272,
+    "confidence": 0.9990942028985508,
+    "lift": 1.248771606121083,
+    "rule_id": "R0138"
+  },
+  {
+    "antecedent": [
+      "cell_row=01",
+      "motion=still"
+    ],
+    "consequent": [
+      "brightness_delta=stable"
+    ],
+    "support": 0.02986306650576562,
+    "confidence": 0.9990888063363005,
+    "lift": 1.2487648609376065,
+    "rule_id": "R0139"
+  },
+  {
+    "antecedent": [
+      "cell_col=02",
+      "motion=still"
+    ],
+    "consequent": [
+      "brightness_delta=stable"
+    ],
+    "support": 0.01594973518369536,
+    "confidence": 0.9990813648293962,
+    "lift": 1.2487555597701072,
+    "rule_id": "R0140"
+  },
+  {
+    "antecedent": [
+      "cluster=C0",
+      "motion=medium"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.13540828640386163,
+    "confidence": 0.9990570850014685,
+    "lift": 1.1997039756573764,
+    "rule_id": "R0141"
+  },
+  {
+    "antecedent": [
+      "cluster=C1",
+      "motion=medium"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.03735711651917404,
+    "confidence": 0.9990475123263111,
+    "lift": 1.1996924804419213,
+    "rule_id": "R0142"
+  },
+  {
+    "antecedent": [
+      "cell_col=00",
+      "motion=still"
+    ],
+    "consequent": [
+      "brightness_delta=stable"
+    ],
+    "support": 0.013894475730758917,
+    "confidence": 0.9989456243410152,
+    "lift": 1.248585897222572,
+    "rule_id": "R0143"
+  },
+  {
+    "antecedent": [
+      "cell_col=10",
+      "motion=still"
+    ],
+    "consequent": [
+      "brightness_delta=stable"
+    ],
+    "support": 0.013479652721909359,
+    "confidence": 0.9989132122341251,
+    "lift": 1.2485453852081279,
+    "rule_id": "R0144"
+  },
+  {
+    "antecedent": [
+      "cell_row=11",
+      "motion=still"
+    ],
+    "consequent": [
+      "brightness_delta=stable"
+    ],
+    "support": 0.0172172499329579,
+    "confidence": 0.998906041084235,
+    "lift": 1.2485364219608786,
+    "rule_id": "R0145"
+  },
+  {
+    "antecedent": [
+      "motion=still"
+    ],
+    "consequent": [
+      "brightness_delta=stable"
+    ],
+    "support": 0.20117449383212657,
+    "confidence": 0.9988869239571414,
+    "lift": 1.2485125273917421,
+    "rule_id": "R0146"
+  },
+  {
+    "antecedent": [
+      "density=low",
+      "motion=still"
+    ],
+    "consequent": [
+      "brightness_delta=stable"
+    ],
+    "support": 0.2011682086350228,
+    "confidence": 0.9988868892194701,
+    "lift": 1.248512483972996,
+    "rule_id": "R0147"
+  },
+  {
+    "antecedent": [
+      "cell_col=01",
+      "motion=medium"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.011202316304639314,
+    "confidence": 0.9988791331963385,
+    "lift": 1.199490284676856,
+    "rule_id": "R0148"
+  },
+  {
+    "antecedent": [
+      "cell_row=00",
+      "motion=still"
+    ],
+    "consequent": [
+      "brightness_delta=stable"
+    ],
+    "support": 0.036720216545990884,
+    "confidence": 0.9988602040234799,
+    "lift": 1.2484791300460492,
+    "rule_id": "R0149"
+  },
+  {
+    "antecedent": [
+      "motion=still"
+    ],
+    "consequent": [
+      "brightness_delta=stable",
+      "density=low"
+    ],
+    "support": 0.2011682086350228,
+    "confidence": 0.998855716217622,
+    "lift": 1.2782370957145037,
+    "rule_id": "R0150"
+  },
+  {
+    "antecedent": [
+      "cell_col=09",
+      "motion=medium"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.0124090741485653,
+    "confidence": 0.9988195615514335,
+    "lift": 1.1994187488854564,
+    "rule_id": "R0151"
+  },
+  {
+    "antecedent": [
+      "brightness=normal",
+      "motion=still"
+    ],
+    "consequent": [
+      "brightness_delta=stable"
+    ],
+    "support": 0.026508866318047733,
+    "confidence": 0.9987370747493882,
+    "lift": 1.2483252303027397,
+    "rule_id": "R0152"
+  },
+  {
+    "antecedent": [
+      "cell_row=07",
+      "motion=medium"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.014300918476803433,
+    "confidence": 0.9986832479882956,
+    "lift": 1.1992550586158135,
+    "rule_id": "R0153"
+  },
+  {
+    "antecedent": [
+      "cell_col=05",
+      "motion=still"
+    ],
+    "consequent": [
+      "brightness_delta=stable"
+    ],
+    "support": 0.01428415795119335,
+    "confidence": 0.9986817049948733,
+    "lift": 1.2482560234380862,
+    "rule_id": "R0154"
+  },
+  {
+    "antecedent": [
+      "cell_col=03",
+      "motion=still"
+    ],
+    "consequent": [
+      "brightness_delta=stable"
+    ],
+    "support": 0.014032750067042103,
+    "confidence": 0.9986581183837782,
+    "lift": 1.248226542444067,
+    "rule_id": "R0155"
+  },
+  {
+    "antecedent": [
+      "cell_row=10",
+      "cluster=C0"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.05902847613301153,
+    "confidence": 0.9985115355991069,
+    "lift": 1.19904886015221,
+    "rule_id": "R0156"
+  },
+  {
+    "antecedent": [
+      "cluster=C0",
+      "motion=still"
+    ],
+    "consequent": [
+      "brightness_delta=stable"
+    ],
+    "support": 0.08128854920890319,
+    "confidence": 0.9985073858664882,
+    "lift": 1.248038141303149,
+    "rule_id": "R0157"
+  },
+  {
+    "antecedent": [
+      "cell_col=03",
+      "motion=medium"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.012159761330115312,
+    "confidence": 0.9984517460863581,
+    "lift": 1.1989770627372034,
+    "rule_id": "R0158"
+  },
+  {
+    "antecedent": [
+      "brightness=bright",
+      "motion=still"
+    ],
+    "consequent": [
+      "brightness_delta=stable"
+    ],
+    "support": 0.08214543108071869,
+    "confidence": 0.9984466513878278,
+    "lift": 1.247962229049586,
+    "rule_id": "R0159"
+  },
+  {
+    "antecedent": [
+      "cluster=C2",
+      "motion=still"
+    ],
+    "consequent": [
+      "brightness_delta=stable"
+    ],
+    "support": 0.016622251273799946,
+    "confidence": 0.998364162577073,
+    "lift": 1.247859125974426,
+    "rule_id": "R0160"
+  },
+  {
+    "antecedent": [
+      "cell_row=11",
+      "cluster=C0"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.04917328707428265,
+    "confidence": 0.9983411314334326,
+    "lift": 1.198844232650842,
+    "rule_id": "R0161"
+  },
+  {
+    "antecedent": [
+      "cell_col=04",
+      "motion=still"
+    ],
+    "consequent": [
+      "brightness_delta=stable"
+    ],
+    "support": 0.01380229283990346,
+    "confidence": 0.9983330807698136,
+    "lift": 1.2478202767064994,
+    "rule_id": "R0162"
+  },
+  {
+    "antecedent": [
+      "cell_row=04",
+      "motion=slow"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.01595183024939662,
+    "confidence": 0.9981646565285789,
+    "lift": 1.198632315185729,
+    "rule_id": "R0163"
+  },
+  {
+    "antecedent": [
+      "cluster=C2",
+      "motion=fast"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.011244217618664521,
+    "confidence": 0.9981402268923191,
+    "lift": 1.1986029791926363,
+    "rule_id": "R0164"
+  },
+  {
+    "antecedent": [
+      "brightness=bright",
+      "cell_row=09"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.07790082796996514,
+    "confidence": 0.9980405840669959,
+    "lift": 1.1984833244747222,
+    "rule_id": "R0165"
+  },
+  {
+    "antecedent": [
+      "cell_row=09",
+      "motion=still"
+    ],
+    "consequent": [
+      "brightness_delta=stable"
+    ],
+    "support": 0.026278409090909092,
+    "confidence": 0.9979314185694964,
+    "lift": 1.2473182376099325,
+    "rule_id": "R0166"
+  },
+  {
+    "antecedent": [
+      "cell_col=11",
+      "motion=still"
+    ],
+    "consequent": [
+      "brightness_delta=stable"
+    ],
+    "support": 0.010043744971842317,
+    "confidence": 0.9979184013322231,
+    "lift": 1.2473019673160506,
+    "rule_id": "R0167"
+  },
+  {
+    "antecedent": [
+      "brightness=normal",
+      "motion=medium"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.04098158018235452,
+    "confidence": 0.9979083766962555,
+    "lift": 1.1983245650698096,
+    "rule_id": "R0168"
+  },
+  {
+    "antecedent": [
+      "cell_col=02",
+      "motion=medium"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.012415359345669081,
+    "confidence": 0.9976430976430977,
+    "lift": 1.198006008363181,
+    "rule_id": "R0169"
+  },
+  {
+    "antecedent": [
+      "cell_row=09"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.08311754156610351,
+    "confidence": 0.9974104987932422,
+    "lift": 1.1977266952297332,
+    "rule_id": "R0170"
+  },
+  {
+    "antecedent": [
+      "brightness=bright",
+      "cell_row=10"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.0777122720568517,
+    "confidence": 0.9972308850414023,
+    "lift": 1.1975110085233378,
+    "rule_id": "R0171"
+  },
+  {
+    "antecedent": [
+      "cell_row=00",
+      "cluster=C1"
+    ],
+    "consequent": [
+      "brightness_delta=stable"
+    ],
+    "support": 0.021943718155001343,
+    "confidence": 0.9969541214544071,
+    "lift": 1.2460967102659375,
+    "rule_id": "R0172"
+  },
+  {
+    "antecedent": [
+      "brightness=bright",
+      "brightness_delta=stable"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.2936255530973451,
+    "confidence": 0.9969270822218902,
+    "lift": 1.1971461910811152,
+    "rule_id": "R0173"
+  },
+  {
+    "antecedent": [
+      "cell_row=03",
+      "motion=slow"
+    ],
+    "consequent": [
+      "brightness_delta=stable"
+    ],
+    "support": 0.01605029833735586,
+    "confidence": 0.9968770331815224,
+    "lift": 1.2460003573433962,
+    "rule_id": "R0174"
+  },
+  {
+    "antecedent": [
+      "cell_row=04",
+      "motion=medium"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.021141307991418612,
+    "confidence": 0.9964451466377012,
+    "lift": 1.1965674653555862,
+    "rule_id": "R0175"
+  },
+  {
+    "antecedent": [
+      "brightness=bright",
+      "cell_col=15"
+    ],
+    "consequent": [
+      "cluster=C0"
+    ],
+    "support": 0.010888056449450255,
+    "confidence": 0.9955938697318009,
+    "lift": 1.7612723811179176,
+    "rule_id": "R0176"
+  },
+  {
+    "antecedent": [
+      "brightness=bright",
+      "cell_row=11"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.04649788817377313,
+    "confidence": 0.995514488203104,
+    "lift": 1.1954498969596183,
+    "rule_id": "R0177"
+  },
+  {
+    "antecedent": [
+      "cell_row=11"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.08295622150710646,
+    "confidence": 0.9954746580852776,
+    "lift": 1.1954020675098056,
+    "rule_id": "R0178"
+  },
+  {
+    "antecedent": [
+      "cell_row=09",
+      "cluster=C1"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.0317046292571735,
+    "confidence": 0.9953301762694027,
+    "lift": 1.1952285685060773,
+    "rule_id": "R0179"
+  },
+  {
+    "antecedent": [
+      "brightness=dark",
+      "motion=fast"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.06097898230088496,
+    "confidence": 0.9950769230769231,
+    "lift": 1.194924452889035,
+    "rule_id": "R0180"
+  },
+  {
+    "antecedent": [
+      "cell_row=10"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.08292060539018503,
+    "confidence": 0.9950472646822204,
+    "lift": 1.1948888380131981,
+    "rule_id": "R0181"
+  },
+  {
+    "antecedent": [
+      "cell_row=00",
+      "motion=slow"
+    ],
+    "consequent": [
+      "brightness_delta=stable"
+    ],
+    "support": 0.02204847144006436,
+    "confidence": 0.994895065229722,
+    "lift": 1.24352308813768,
+    "rule_id": "R0182"
+  },
+  {
+    "antecedent": [
+      "brightness=normal",
+      "cell_row=11"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.03125,
+    "confidence": 0.994665244065084,
+    "lift": 1.1944300938032404,
+    "rule_id": "R0183"
+  },
+  {
+    "antecedent": [
+      "cell_row=01",
+      "cluster=C1"
+    ],
+    "consequent": [
+      "brightness_delta=stable"
+    ],
+    "support": 0.024325807857334406,
+    "confidence": 0.9943478633210585,
+    "lift": 1.2428391384116462,
+    "rule_id": "R0184"
+  },
+  {
+    "antecedent": [
+      "brightness=dark",
+      "cell_row=00"
+    ],
+    "consequent": [
+      "brightness_delta=stable"
+    ],
+    "support": 0.03810715004022526,
+    "confidence": 0.9943147652107364,
+    "lift": 1.2427977689589293,
+    "rule_id": "R0185"
+  },
+  {
+    "antecedent": [
+      "cell_row=08",
+      "density=low"
+    ],
+    "consequent": [
+      "brightness=bright"
+    ],
+    "support": 0.06866577835880933,
+    "confidence": 0.9942061517927562,
+    "lift": 2.924173219322324,
+    "rule_id": "R0186"
+  },
+  {
+    "antecedent": [
+      "brightness=normal",
+      "motion=slow"
+    ],
+    "consequent": [
+      "brightness_delta=stable"
+    ],
+    "support": 0.030334456288549208,
+    "confidence": 0.9940954342602127,
+    "lift": 1.2425236263780166,
+    "rule_id": "R0187"
+  },
+  {
+    "antecedent": [
+      "brightness=bright",
+      "cell_row=07"
+    ],
+    "consequent": [
+      "cluster=C0"
+    ],
+    "support": 0.0552112664253151,
+    "confidence": 0.9940027157513579,
+    "lift": 1.7584575229261783,
+    "rule_id": "R0188"
+  },
+  {
+    "antecedent": [
+      "brightness_delta=stable",
+      "motion=fast"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.1704147392062215,
+    "confidence": 0.993987755550939,
+    "lift": 1.1936165410282449,
+    "rule_id": "R0189"
+  },
+  {
+    "antecedent": [
+      "cell_row=09",
+      "motion=still"
+    ],
+    "consequent": [
+      "brightness=bright"
+    ],
+    "support": 0.02617156074014481,
+    "confidence": 0.9938738165327393,
+    "lift": 2.9231957501471175,
+    "rule_id": "R0190"
+  },
+  {
+    "antecedent": [
+      "cell_col=12",
+      "motion=fast"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.017887670957361223,
+    "confidence": 0.9934838259250639,
+    "lift": 1.1930114040599074,
+    "rule_id": "R0191"
+  },
+  {
+    "antecedent": [
+      "cell_row=10",
+      "motion=slow"
+    ],
+    "consequent": [
+      "brightness_delta=stable"
+    ],
+    "support": 0.0258070193081255,
+    "confidence": 0.9932268988872762,
+    "lift": 1.241438040745062,
+    "rule_id": "R0192"
+  },
+  {
+    "antecedent": [
+      "cell_row=11",
+      "motion=slow"
+    ],
+    "consequent": [
+      "brightness_delta=stable"
+    ],
+    "support": 0.017129257173504962,
+    "confidence": 0.9931972789115647,
+    "lift": 1.2414010186258913,
+    "rule_id": "R0193"
+  },
+  {
+    "antecedent": [
+      "brightness=dark",
+      "motion=slow"
+    ],
+    "consequent": [
+      "brightness_delta=stable"
+    ],
+    "support": 0.07394534392598552,
+    "confidence": 0.9927711521152116,
+    "lift": 1.240868401138622,
+    "rule_id": "R0194"
+  },
+  {
+    "antecedent": [
+      "cell_col=15",
+      "motion=fast"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.019947120541700187,
+    "confidence": 0.9927014909811281,
+    "lift": 1.1920719478900588,
+    "rule_id": "R0195"
+  },
+  {
+    "antecedent": [
+      "cell_row=04",
+      "motion=slow"
+    ],
+    "consequent": [
+      "brightness_delta=stable"
+    ],
+    "support": 0.015861742424242424,
+    "confidence": 0.9925275301520712,
+    "lift": 1.240563897129576,
+    "rule_id": "R0196"
+  },
+  {
+    "antecedent": [
+      "cell_row=06",
+      "cluster=C1"
+    ],
+    "consequent": [
+      "brightness=normal"
+    ],
+    "support": 0.038547113837489946,
+    "confidence": 0.9924483521225526,
+    "lift": 3.007494859648146,
+    "rule_id": "R0197"
+  },
+  {
+    "antecedent": [
+      "cell_col=13",
+      "motion=fast"
+    ],
+    "consequent": [
+      "density=low"
+    ],
+    "support": 0.01803432555644945,
+    "confidence": 0.9919336252592762,
+    "lift": 1.1911498668867742,
+    "rule_id": "R0198"
+  },
+  {
+    "antecedent": [
+      "brightness_delta=stable",
+      "cell_row=08"
+    ],
+    "consequent": [
+      "brightness=bright"
+    ],
+    "support": 0.05748231764548136,
+    "confidence": 0.9919019558222769,
+    "lift": 2.9173960854886656,
+    "rule_id": "R0199"
+  },
+  {
+    "antecedent": [
+      "cluster=C1",
+      "motion=slow"
+    ],
+    "consequent": [
+      "brightness_delta=stable"
+    ],
+    "support": 0.039693114776079376,
+    "confidence": 0.9918333158831536,
+    "lift": 1.239696196100911,
+    "rule_id": "R0200"
+  }
+]

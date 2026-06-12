@@ -263,6 +263,21 @@ python test.py --config configs/ucsd_ped2.yaml --rules outputs/rules/ucsd_ped2
 python evaluate.py --config configs/ucsd_ped2.yaml
 ```
 
+### Trực quan hóa uotput
+```
+python visualize.py --config configs/ucsd_ped2.yaml --stage preprocess --max-figures 4
+python visualize.py --config configs/ucsd_ped2.yaml --stage train --max-figures 4
+python visualize.py --config configs/ucsd_ped2.yaml --stage rules --max-figures 4
+python visualize.py --config configs/ucsd_ped2.yaml --stage test --video-id Test001 --max-figures 4
+python visualize.py --config configs/ucsd_ped2.yaml --stage evaluate --score-column smoothed_frame_score --max-figures 4
+```
+### Lệnh chạy trực quan hóa gọn
+```
+python visualize.py --config configs/avenue.yaml --mode full
+```
+
+Đọc VISUALIZE.md để biết thêm về các output.
+
 ---
 
 ## 10. Đánh giá mô hình

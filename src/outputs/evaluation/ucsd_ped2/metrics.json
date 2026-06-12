@@ -1,0 +1,125 @@
+{
+  "schema_version": "spec_6.evaluation.v1",
+  "dataset": "ucsd_ped2",
+  "split": "test",
+  "evaluated_at": "2026-06-12T19:59:58.042830+00:00",
+  "result_dir": "C:\\Users\\Dell\\Desktop\\KPDL\\Project\\src\\outputs\\results\\ucsd_ped2",
+  "frame_scores_path": "C:\\Users\\Dell\\Desktop\\KPDL\\Project\\src\\outputs\\results\\ucsd_ped2\\frame_scores.csv",
+  "output_dir": "C:\\Users\\Dell\\Desktop\\KPDL\\Project\\src\\outputs\\evaluation\\ucsd_ped2",
+  "score_columns": [
+    "frame_score",
+    "smoothed_frame_score"
+  ],
+  "ground_truth": {
+    "label_source": "auto",
+    "test_root": "C:\\Users\\Dell\\Desktop\\KPDL\\Project\\src\\dataset\\UCSD_Anomaly_Dataset.v1p2\\UCSDped2\\Test",
+    "interval_videos": 12,
+    "mask_videos_loaded": 12,
+    "avenue_mask_videos_loaded": 0,
+    "mask_reads": 1962
+  },
+  "frames": {
+    "scored_frames": 1962,
+    "labeled_frames": 1962,
+    "unlabeled_frames": 0,
+    "positive_frames": 1616,
+    "negative_frames": 346,
+    "label_source_counts": {
+      "mask": 1962,
+      "interval": 0,
+      "missing": 0
+    },
+    "warnings": []
+  },
+  "metrics": {
+    "frame_score": {
+      "num_frames": 1962,
+      "positive_frames": 1616,
+      "negative_frames": 346,
+      "score_min": 0.0,
+      "score_mean": 0.6002409915290521,
+      "score_max": 0.9587467,
+      "roc_auc": 0.6100689277742802,
+      "pr_auc": 0.8417182435185651,
+      "average_precision": 0.8417182435185651,
+      "eer": 0.3771157643220969,
+      "eer_threshold": 0.73294833,
+      "best_f1": 0.9032979318054779,
+      "best_f1_threshold": 0.0,
+      "youden_j": 0.28760802380816114,
+      "youden_threshold": 0.68800084,
+      "thresholds": {
+        "medium": {
+          "threshold": 0.66160902,
+          "tp": 1190,
+          "fp": 160,
+          "tn": 186,
+          "fn": 426,
+          "precision": 0.8814814814814815,
+          "recall": 0.7363861386138614,
+          "f1": 0.8024275118004046,
+          "fpr": 0.4624277456647399,
+          "fnr": 0.2636138613861386
+        },
+        "high": {
+          "threshold": 0.72,
+          "tp": 1056,
+          "fp": 134,
+          "tn": 212,
+          "fn": 560,
+          "precision": 0.8873949579831932,
+          "recall": 0.6534653465346535,
+          "f1": 0.7526728439059158,
+          "fpr": 0.3872832369942196,
+          "fnr": 0.3465346534653465
+        }
+      },
+      "warnings": []
+    },
+    "smoothed_frame_score": {
+      "num_frames": 1962,
+      "positive_frames": 1616,
+      "negative_frames": 346,
+      "score_min": 0.0,
+      "score_mean": 0.5868281545718654,
+      "score_max": 0.80861154,
+      "roc_auc": 0.6651887912779717,
+      "pr_auc": 0.8881837419941548,
+      "average_precision": 0.8881837419941548,
+      "eer": 0.32903443884850914,
+      "eer_threshold": 0.70954186,
+      "best_f1": 0.9032979318054779,
+      "best_f1_threshold": 0.0,
+      "youden_j": 0.3617116408172609,
+      "youden_threshold": 0.6674312,
+      "thresholds": {
+        "medium": {
+          "threshold": 0.66160902,
+          "tp": 1161,
+          "fp": 125,
+          "tn": 221,
+          "fn": 455,
+          "precision": 0.9027993779160186,
+          "recall": 0.718440594059406,
+          "f1": 0.8001378359751894,
+          "fpr": 0.36127167630057805,
+          "fnr": 0.28155940594059403
+        },
+        "high": {
+          "threshold": 0.72,
+          "tp": 1067,
+          "fp": 108,
+          "tn": 238,
+          "fn": 549,
+          "precision": 0.9080851063829787,
+          "recall": 0.6602722772277227,
+          "f1": 0.7646005016123253,
+          "fpr": 0.31213872832369943,
+          "fnr": 0.33972772277227725
+        }
+      },
+      "warnings": []
+    }
+  },
+  "warnings": []
+}

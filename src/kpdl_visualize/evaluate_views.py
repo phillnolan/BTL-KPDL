@@ -119,6 +119,40 @@ def add_fp_fn_summary_figure(session: FigureSession, *, dataset: str, fp_fn_anal
     figure.tight_layout()
 
 
+def add_fp_fn_summary_from_metrics(
+    session: FigureSession,
+    *,
+    dataset: str,
+    metrics: dict[str, Any],
+    score_column: str,
+) -> None:
+    score_metrics = metrics.get("metrics", {}).get(score_column, {}) if isinstance(metrics, dict) else {}
+    thresholds = score_metrics.get("thresholds", {})
+    labels: list[str] = []
+    values: list[int] = []
+    colors: list[str] = []
+    for threshold_name in ("medium", "high"):
+        payload = thresholds.get(threshold_name)
+        if not isinstance(payload, dict):
+            continue
+        labels.extend([f"{threshold_name} FP", f"{threshold_name} FN"])
+        values.extend([int(payload.get("fp", 0) or 0), int(payload.get("fn", 0) or 0)])
+        colors.extend(["#9b5a16", "#a33a3a"])
+    if not labels:
+        session.add_warning(f"evaluate: metrics.json has no FP/FN counts for {score_column}.")
+        return
+    result = session.new_figure(title=f"{dataset} FP/FN summary ({score_column})", stage="evaluate")
+    if result is None:
+        return
+    figure, axes = result
+    axes.bar(labels, values, color=colors)
+    axes.set_ylabel("frames")
+    axes.grid(axis="y", alpha=0.25)
+    for index, value in enumerate(values):
+        axes.text(index, value, str(value), ha="center", va="bottom")
+    figure.tight_layout()
+
+
 def _extract_fp_fn_counts(payload: dict[str, Any]) -> dict[str, int]:
     if "counts" in payload and isinstance(payload["counts"], dict):
         return {str(key): int(value) for key, value in payload["counts"].items()}
