@@ -6,6 +6,7 @@
 /outputs/
 /src/outputs/
 /src/doc/
+/src/agents-output/
 
 # External reference papers kept outside project docs
 /*.pdf

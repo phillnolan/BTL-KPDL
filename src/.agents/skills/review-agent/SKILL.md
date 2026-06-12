@@ -3,7 +3,7 @@ name: review-agent
 description: "Rà soát PRD, Architecture, Epic, spec, task, execution report, code, script hoặc output sinh ra cho dự án phát hiện bất thường camera. Dùng khi cần review độc lập, phân loại finding theo mức thấp/trung bình/cao/cực kỳ khó, tìm vấn đề, đánh giá rủi ro, kiểm tra thiếu test, hoặc tạo artifact review của Gemini/Codex trong agents-output."
 ---
 
-# Agent Rà Soát
+# Agent Review
 
 ## Nguồn Bắt Buộc
 

@@ -3,7 +3,7 @@ name: architecture-agent
 description: "Đề xuất kiến trúc kỹ thuật sau khi đã có PRD cho dự án phát hiện bất thường camera. Dùng khi cần chọn thư viện cần cài, thiết kế cấu trúc hệ thống, tổ chức thư mục/file, chia module mã nguồn, tách pipeline để tránh dồn toàn bộ logic vào một file, hoặc chuẩn bị kiến trúc trước bước spec/task/executor. Chỉ dùng skill này khi đã có PRD hoặc người dùng cung cấp PRD rõ ràng."
 ---
 
-# Agent Kiến Trúc
+# Agent Architecture
 
 ## Điều Kiện Bắt Buộc
 

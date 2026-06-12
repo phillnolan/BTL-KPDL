@@ -51,3 +51,24 @@ Thay vì đánh giá nhị phân (Đúng luật / Vi phạm luật), hãy tính 
 Nếu vi phạm một luật có độ tin cậy $99\%$ thì điểm bất thường cực cao; 
 Nhưng nếu vi phạm một luật chỉ có độ tin cậy $60\%$, điểm bất thường tăng nhẹ (hoặc bỏ qua) để tránh việc mô hình quá khắt khe làm mất Recall.
 
+python train.py --config configs/avenue.yaml
+python rules.py --config configs/avenue.yaml
+python test.py --config configs/avenue.yaml --rules outputs/rules/avenue
+python evaluate.py --config configs/avenue.yaml
+
+
+
+python tool/preprocess_ucsd.py --ped ped1
+python tool/preprocess_avenue.py
+
+
+frame_score là điểm gốc của từng frame, tính trực tiếp từ model/scoring ở frame đó. Nó nhạy hơn, phản ứng nhanh hơn, nhưng dễ nhiễu: một frame lẻ có score cao/thấp bất thường có thể làm kết quả dao động.
+
+smoothed_frame_score là điểm sau khi làm mượt theo cửa sổ thời gian, hiện config đang có. Tức là điểm của frame được làm ổn định hơn bằng các frame lân cận. Nó ít giật hơn, phù hợp hơn cho cảnh báo thực tế vì anomaly trong video thường kéo dài nhiều frame, không chỉ 1 frame đơn.
+
+
+python train.py --config configs/ucsd_ped2.yaml
+python rules.py --config configs/ucsd_ped2.yaml
+python test.py --config configs/ucsd_ped2.yaml --rules outputs/rules/ucsd_ped2
+python evaluate.py --config configs/ucsd_ped2.yaml
+

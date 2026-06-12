@@ -3,7 +3,7 @@ name: executor-agent
 description: "Thực thi task triển khai đã được giao cho dự án phát hiện bất thường camera. Dùng khi worker nhận một mã task, prompt bàn giao, phạm vi được phép ghi, đường dẫn output và tiêu chí xác minh cụ thể cho thay đổi code, config, skill, script hoặc báo cáo. Nếu trong lúc thực thi cùng lỗi/lệnh/test/tool fail từ hai lần trở lên, dừng executor retry và dùng debug-agent."
 ---
 
-# Agent Thực Thi
+# Agent Executor
 
 ## Nguồn Bắt Buộc
 
