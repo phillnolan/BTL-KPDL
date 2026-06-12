@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Executor Task 05 v1.0 - Test/evaluate views</title>
+  <link rel="stylesheet" href="report.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Executor Task 05 v1.0 - Test/evaluate views</h1>
+    <p>Thực thi task-05: dựng view test/evaluate đọc metrics và labels sẵn có, không chạy lại evaluation core.</p>
+    <div class="metadata" aria-label="Metadata">
+      <div class="meta-item"><strong>Artifact id</strong>gpt_5.5-executor-task-05-v1.0</div>
+      <div class="meta-item"><strong>Model</strong>gpt-5.5 theo quy ước artifact; thực hiện trực tiếp trong Codex local</div>
+      <div class="meta-item"><strong>Vai trò agent</strong>executor-agent</div>
+      <div class="meta-item"><strong>Trạng thái người đọc</strong>Chưa đọc</div>
+      <div class="meta-item"><strong>Nguồn đã đọc</strong>Kết quả task-01 đến task-03, kpdl_anomaly/evaluation.py, Review Architecture v1.0, metrics/frame_labels/frame_scores/cell_scores headers thật</div>
+      <div class="meta-item"><strong>Output path</strong>agents-output/gpt_5.5-executor-task-05-v1.0.html</div>
+    </div>
+  </header>
+
+  <section class="summary">
+    <h2>Kết Quả Chính</h2>
+    <p>Hoàn tất task-05. Đã thêm <code>test_views.py</code> cho timeline score, severity count, top cells và cell score heatmap; thêm <code>evaluate_views.py</code> cho ROC/PR từ <code>frame_labels.csv</code>, confusion matrix medium/high từ <code>metrics.json</code>, score distribution normal/abnormal và FP/FN summary nếu artifact có sẵn.</p>
+  </section>
+
+  <section class="section">
+    <h2>File Đã Chạm</h2>
+    <ul>
+      <li><code>kpdl_visualize/test_views.py</code></li>
+      <li><code>kpdl_visualize/evaluate_views.py</code></li>
+      <li><code>kpdl_visualize/controller.py</code></li>
+      <li><code>tests/test_visualize_evaluate_views.py</code></li>
+      <li><code>agents-output/gpt_5.5-executor-task-05-v1.0.html</code></li>
+      <li><code>agents-output/index.md</code></li>
+    </ul>
+  </section>
+
+  <section class="section">
+    <h2>Lệnh Đã Chạy</h2>
+    <table class="compact-table">
+      <thead>
+        <tr>
+          <th>Lệnh</th>
+          <th>Kết quả</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>python -m pytest tests/test_visualize_evaluate_views.py tests/test_visualize_readers.py tests/test_visualize_aggregators.py</code></td>
+          <td>Pass: 13 passed.</td>
+        </tr>
+        <tr>
+          <td><code>python -m compileall kpdl_visualize visualize.py</code></td>
+          <td>Pass.</td>
+        </tr>
+        <tr>
+          <td><code>python -c ... stage='evaluate' ... show=False</code></td>
+          <td>Pass trên artifact thật <code>ucsd_ped2</code>; tạo 3 figure, warning do thiếu optional <code>fp_fn_analysis.json</code>.</td>
+        </tr>
+        <tr>
+          <td><code>python -m pytest tests/test_visualize_artifacts.py tests/test_visualize_cli.py tests/test_visualize_readers.py tests/test_visualize_aggregators.py tests/test_visualize_figures.py tests/test_visualize_stage_views.py tests/test_visualize_evaluate_views.py</code></td>
+          <td>Pass: 26 passed.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="section">
+    <h2>Ràng Buộc Đã Giữ</h2>
+    <ul>
+      <li>Confusion matrix medium/high đọc từ <code>metrics.json</code>, không tự load ground truth raw và không chạy lại evaluation core.</li>
+      <li>Nếu thiếu <code>metrics.json</code> hoặc <code>frame_labels.csv</code>, controller warning và không tạo figure rỗng.</li>
+      <li><code>fp_fn_analysis.json</code> là optional; thiếu file này chỉ warning và bỏ qua figure liên quan.</li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>
