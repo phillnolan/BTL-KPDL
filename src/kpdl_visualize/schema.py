@@ -31,6 +31,13 @@ class VisualizationRequest:
 
 
 @dataclass(frozen=True)
+class VisualizationRunResult:
+    selected_stages: tuple[StageName, ...]
+    figure_count: int
+    warnings: tuple[str, ...]
+
+
+@dataclass(frozen=True)
 class ArtifactPaths:
     dataset: str
     config_path: Path

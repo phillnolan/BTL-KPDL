@@ -4,7 +4,7 @@ import argparse
 from pathlib import Path
 from typing import Sequence
 
-from .artifacts import ArtifactLocator
+from .controller import VisualizationController
 from .schema import STAGES, VisualizationRequest
 
 
@@ -65,11 +65,14 @@ def parse_args(argv: Sequence[str] | None = None) -> VisualizationRequest:
 
 def main(argv: Sequence[str] | None = None) -> int:
     request = parse_args(argv)
-    locator = ArtifactLocator.from_config_path(request.config_path)
-    paths = locator.resolve()
-    selected = "full" if request.is_full_mode else request.stage
-    print(f"Resolved visualization artifacts for dataset '{paths.dataset}' ({selected}).")
-    print("Figure rendering is implemented by the stage controllers.")
+    controller = VisualizationController(request)
+    result = controller.run(show=True)
+    selected = "full" if request.is_full_mode else ", ".join(result.selected_stages)
+    print(f"Prepared {result.figure_count} figure(s) for {selected}.")
+    if result.warnings:
+        print("Warnings:")
+        for warning in result.warnings:
+            print(f"- {warning}")
     return 0
 
 

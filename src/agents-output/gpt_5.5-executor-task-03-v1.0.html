@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Executor Task 03 v1.0 - FigureSession và controller</title>
+  <link rel="stylesheet" href="report.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Executor Task 03 v1.0 - FigureSession và controller</h1>
+    <p>Thực thi task-03: tạo hạ tầng Matplotlib tương tác, session quản lý figure và controller điều phối stage/full.</p>
+    <div class="metadata" aria-label="Metadata">
+      <div class="meta-item"><strong>Artifact id</strong>gpt_5.5-executor-task-03-v1.0</div>
+      <div class="meta-item"><strong>Model</strong>gpt-5.5 theo quy ước artifact; thực hiện trực tiếp trong Codex local</div>
+      <div class="meta-item"><strong>Vai trò agent</strong>executor-agent</div>
+      <div class="meta-item"><strong>Trạng thái người đọc</strong>Chưa đọc</div>
+      <div class="meta-item"><strong>Nguồn đã đọc</strong>Kết quả task-01, task-02, PRD v1.1, Architecture v1.0</div>
+      <div class="meta-item"><strong>Output path</strong>agents-output/gpt_5.5-executor-task-03-v1.0.html</div>
+    </div>
+  </header>
+
+  <section class="summary">
+    <h2>Kết Quả Chính</h2>
+    <p>Hoàn tất task-03. Đã thêm <code>FigureSession</code> để lưu figure specs, set title/window title khi backend hỗ trợ, áp dụng <code>--max-figures</code>, gom warning và gọi <code>plt.show(block=True)</code> một lần. CLI đã nối sang <code>VisualizationController</code>; controller có skeleton route cho <code>preprocess</code>, <code>train</code>, <code>rules</code>, <code>test</code>, <code>evaluate</code> và <code>full</code>.</p>
+  </section>
+
+  <section class="section">
+    <h2>File Đã Chạm</h2>
+    <ul>
+      <li><code>kpdl_visualize/figures.py</code></li>
+      <li><code>kpdl_visualize/controller.py</code></li>
+      <li><code>kpdl_visualize/cli.py</code></li>
+      <li><code>kpdl_visualize/schema.py</code></li>
+      <li><code>tests/test_visualize_figures.py</code></li>
+      <li><code>tests/test_visualize_cli.py</code></li>
+      <li><code>agents-output/gpt_5.5-executor-task-03-v1.0.html</code></li>
+      <li><code>agents-output/index.md</code></li>
+    </ul>
+  </section>
+
+  <section class="section">
+    <h2>Lệnh Đã Chạy</h2>
+    <table class="compact-table">
+      <thead>
+        <tr>
+          <th>Lệnh</th>
+          <th>Kết quả</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>python -m pytest tests/test_visualize_figures.py tests/test_visualize_cli.py</code></td>
+          <td>Pass: 8 passed.</td>
+        </tr>
+        <tr>
+          <td><code>python -m compileall kpdl_visualize visualize.py</code></td>
+          <td>Pass.</td>
+        </tr>
+        <tr>
+          <td><code>python visualize.py --help</code></td>
+          <td>Pass, help vẫn hiển thị đầy đủ option.</td>
+        </tr>
+        <tr>
+          <td><code>python visualize.py --config configs/ucsd_ped2.yaml --stage preprocess --max-figures 2</code></td>
+          <td>Pass, controller trả warning skeleton và không block vì chưa có figure.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="section">
+    <h2>Rủi Ro Và Phần Chưa Xác Minh</h2>
+    <ul>
+      <li>Chưa mở GUI desktop thật vì các view tạo figure thực tế thuộc task-04 và task-05.</li>
+      <li>Unit test dùng backend <code>Agg</code> để xác minh Figure object và <code>plt.show()</code> call contract; đây là test nội bộ, không phải fallback runtime.</li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>
