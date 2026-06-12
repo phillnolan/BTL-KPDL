@@ -21,6 +21,7 @@ from .io import read_json, require_files, write_json
 
 EVALUATION_SCHEMA_VERSION = "spec_6.evaluation.v1"
 EVALUATION_COMPARISON_SCHEMA_VERSION = "spec_10.evaluation_comparison.v1"
+FP_FN_ANALYSIS_SCHEMA_VERSION = "spec_11.fp_fn_analysis.v1"
 DEFAULT_SCORE_COLUMNS = ["frame_score", "smoothed_frame_score"]
 GT_IMAGE_EXTENSIONS = {".bmp", ".png", ".jpg", ".jpeg", ".tif", ".tiff"}
 LABEL_SOURCES = {"auto", "mask", "interval"}
@@ -207,8 +208,20 @@ def compare_evaluation_results(
             + list(improved_sources["warnings"])
         ),
     }
+    fp_fn_analysis = _build_fp_fn_analysis(
+        config,
+        baseline_summary,
+        improved_summary,
+        comparisons,
+        active_score_columns,
+        guardrail_threshold,
+    )
+    summary["fp_fn_analysis"] = fp_fn_analysis
     write_json(output_path / "comparison.json", summary)
+    write_json(output_path / "fp_fn_analysis.json", fp_fn_analysis)
+    _write_fp_fn_analysis_rows(output_path / "fp_fn_analysis_rows.csv", fp_fn_analysis)
     _write_comparison_summary(output_path / "comparison_summary.md", summary)
+    _write_fp_fn_analysis_summary(output_path / "fp_fn_analysis_summary.md", fp_fn_analysis)
     return summary
 
 
@@ -591,6 +604,397 @@ def _compare_score_metrics(
     }
 
 
+def _build_fp_fn_analysis(
+    config: AnomalyConfig,
+    baseline_summary: dict[str, Any],
+    improved_summary: dict[str, Any],
+    comparisons: dict[str, Any],
+    score_columns: list[str],
+    guardrail_threshold: str,
+) -> dict[str, Any]:
+    baseline_rows = _read_labeled_frame_rows(Path(baseline_summary["output_dir"]) / "frame_labels.csv", score_columns)
+    improved_rows = _read_labeled_frame_rows(Path(improved_summary["output_dir"]) / "frame_labels.csv", score_columns)
+    baseline_by_key = {_frame_row_key(row): row for row in baseline_rows if row["label"] is not None}
+    improved_by_key = {_frame_row_key(row): row for row in improved_rows if row["label"] is not None}
+    shared_keys = sorted(set(baseline_by_key) & set(improved_by_key))
+    missing_baseline = sorted(set(improved_by_key) - set(baseline_by_key))
+    missing_improved = sorted(set(baseline_by_key) - set(improved_by_key))
+
+    columns: dict[str, Any] = {}
+    overall_status = "pass"
+    for column in score_columns:
+        comparison = comparisons[column]
+        threshold = float(comparison["threshold_metrics"]["baseline"].get("threshold", _score_threshold(config, guardrail_threshold)))
+        guardrail = comparison["guardrail"]
+        precision_drop = _precision_drop_status(
+            baseline_precision=float(guardrail.get("precision_baseline", 0.0)),
+            improved_precision=float(guardrail.get("precision_improved", 0.0)),
+            analysis_threshold=config.evaluation.fp_analysis_drop_threshold,
+            fail_threshold=config.evaluation.precision_drop_tolerance,
+        )
+        categories: dict[str, list[dict[str, Any]]] = {
+            "new_false_positives": [],
+            "resolved_false_positives": [],
+            "persisting_false_positives": [],
+            "new_false_negatives": [],
+            "resolved_false_negatives": [],
+            "persisting_false_negatives": [],
+        }
+
+        for key in shared_keys:
+            baseline_row = baseline_by_key[key]
+            improved_row = improved_by_key[key]
+            if column not in baseline_row["scores"] or column not in improved_row["scores"]:
+                continue
+            baseline_state = _prediction_state(
+                int(baseline_row["label"]),
+                float(baseline_row["scores"][column]),
+                threshold,
+            )
+            improved_state = _prediction_state(
+                int(improved_row["label"]),
+                float(improved_row["scores"][column]),
+                threshold,
+            )
+            if improved_state == "fp" and baseline_state != "fp":
+                categories["new_false_positives"].append(
+                    _fp_fn_record("new_false_positive", column, baseline_row, improved_row, baseline_state, improved_state, threshold)
+                )
+            elif improved_state == "fp" and baseline_state == "fp":
+                categories["persisting_false_positives"].append(
+                    _fp_fn_record("persisting_false_positive", column, baseline_row, improved_row, baseline_state, improved_state, threshold)
+                )
+            elif baseline_state == "fp" and improved_state != "fp":
+                categories["resolved_false_positives"].append(
+                    _fp_fn_record("resolved_false_positive", column, baseline_row, improved_row, baseline_state, improved_state, threshold)
+                )
+
+            if improved_state == "fn" and baseline_state != "fn":
+                categories["new_false_negatives"].append(
+                    _fp_fn_record("new_false_negative", column, baseline_row, improved_row, baseline_state, improved_state, threshold)
+                )
+            elif improved_state == "fn" and baseline_state == "fn":
+                categories["persisting_false_negatives"].append(
+                    _fp_fn_record("persisting_false_negative", column, baseline_row, improved_row, baseline_state, improved_state, threshold)
+                )
+            elif baseline_state == "fn" and improved_state != "fn":
+                categories["resolved_false_negatives"].append(
+                    _fp_fn_record("resolved_false_negative", column, baseline_row, improved_row, baseline_state, improved_state, threshold)
+                )
+
+        counts = {name: len(records) for name, records in categories.items()}
+        columns[column] = {
+            "threshold": threshold,
+            "precision_drop": precision_drop,
+            "tradeoff": _tradeoff_summary(comparison),
+            "counts": counts,
+            **categories,
+            "new_false_positive_groups": _group_fp_fn_records(categories["new_false_positives"]),
+            "new_false_negative_groups": _group_fp_fn_records(categories["new_false_negatives"]),
+            "resolved_false_negative_groups": _group_fp_fn_records(categories["resolved_false_negatives"]),
+        }
+        overall_status = _worse_analysis_status(overall_status, precision_drop["status"])
+
+    return {
+        "schema_version": FP_FN_ANALYSIS_SCHEMA_VERSION,
+        "dataset": config.dataset,
+        "guardrail_threshold": guardrail_threshold,
+        "fp_analysis_drop_threshold": float(config.evaluation.fp_analysis_drop_threshold),
+        "precision_drop_tolerance": float(config.evaluation.precision_drop_tolerance),
+        "overall": {
+            "status": overall_status,
+            "pass": overall_status != "fail",
+            "fp_analysis_required": any(
+                bool(column["precision_drop"]["fp_analysis_required"])
+                for column in columns.values()
+            ),
+        },
+        "score_columns": columns,
+        "frames": {
+            "baseline_labeled": len(baseline_by_key),
+            "improved_labeled": len(improved_by_key),
+            "shared_labeled": len(shared_keys),
+            "missing_in_baseline": len(missing_baseline),
+            "missing_in_improved": len(missing_improved),
+        },
+        "warnings": _fp_fn_analysis_warnings(missing_baseline, missing_improved),
+    }
+
+
+def _read_labeled_frame_rows(path: Path, score_columns: list[str]) -> list[dict[str, Any]]:
+    require_files([path])
+    rows: list[dict[str, Any]] = []
+    with path.open("r", newline="", encoding="utf-8") as handle:
+        reader = csv.DictReader(handle)
+        header = list(reader.fieldnames or [])
+        required = ["dataset", "split", "video_id", "frame_id", "label"]
+        missing = [column for column in required if column not in header]
+        if missing:
+            raise ConfigError(f"{path} is missing required column(s): {', '.join(missing)}")
+
+        active_score_columns = [column for column in score_columns if column in header]
+        for index, row in enumerate(reader, start=2):
+            try:
+                label = None if row.get("label") in {None, ""} else int(row["label"])
+                frame_id = int(row["frame_id"])
+                scores = {column: float(row[column]) for column in active_score_columns}
+                explanations = parse_explanation_contributions(row.get("explanation_contributions", "[]"))
+            except (TypeError, ValueError, json.JSONDecodeError) as exc:
+                raise ConfigError(f"Invalid labeled frame row at {path}:{index}") from exc
+            rows.append(
+                {
+                    "dataset": str(row["dataset"]),
+                    "split": str(row["split"]),
+                    "video_id": str(row["video_id"]),
+                    "frame_id": frame_id,
+                    "label": label,
+                    "severity": str(row.get("severity", "")),
+                    "top_cells": _parse_top_cells(row.get("top_cells", "[]")),
+                    "explanation_contributions": explanations,
+                    "scores": scores,
+                }
+            )
+    return rows
+
+
+def _frame_row_key(row: dict[str, Any]) -> tuple[str, str, str, int]:
+    return (
+        str(row["dataset"]),
+        str(row["split"]),
+        str(row["video_id"]),
+        int(row["frame_id"]),
+    )
+
+
+def _score_threshold(config: AnomalyConfig, guardrail_threshold: str) -> float:
+    if guardrail_threshold == "high":
+        return float(config.alert_threshold_high)
+    return float(config.alert_threshold_medium)
+
+
+def _prediction_state(label: int, score: float, threshold: float) -> str:
+    predicted_positive = score >= threshold
+    if label == 1 and predicted_positive:
+        return "tp"
+    if label == 0 and predicted_positive:
+        return "fp"
+    if label == 0 and not predicted_positive:
+        return "tn"
+    return "fn"
+
+
+def _precision_drop_status(
+    baseline_precision: float,
+    improved_precision: float,
+    analysis_threshold: float,
+    fail_threshold: float,
+) -> dict[str, Any]:
+    absolute_delta = improved_precision - baseline_precision
+    if baseline_precision > 0.0:
+        relative_drop = max(0.0, (baseline_precision - improved_precision) / baseline_precision)
+    else:
+        relative_drop = 0.0
+
+    if relative_drop > fail_threshold:
+        status = "fail"
+    elif relative_drop >= analysis_threshold:
+        status = "warning"
+    else:
+        status = "pass"
+    return {
+        "status": status,
+        "pass": status != "fail",
+        "fp_analysis_required": status in {"warning", "fail"},
+        "baseline_precision": float(baseline_precision),
+        "improved_precision": float(improved_precision),
+        "absolute_delta": float(absolute_delta),
+        "relative_drop": float(relative_drop),
+        "relative_drop_percent": float(relative_drop * 100.0),
+        "analysis_threshold": float(analysis_threshold),
+        "fail_threshold": float(fail_threshold),
+    }
+
+
+def _fp_fn_record(
+    error_type: str,
+    score_column: str,
+    baseline_row: dict[str, Any],
+    improved_row: dict[str, Any],
+    baseline_state: str,
+    improved_state: str,
+    threshold: float,
+) -> dict[str, Any]:
+    focus_row = baseline_row if error_type.startswith("resolved_") else improved_row
+    explanation = _explanation_summary(
+        focus_row["explanation_contributions"],
+        top_cells=focus_row["top_cells"],
+    )
+    baseline_score = float(baseline_row["scores"][score_column])
+    improved_score = float(improved_row["scores"][score_column])
+    return {
+        "error_type": error_type,
+        "score_column": score_column,
+        "dataset": str(improved_row["dataset"]),
+        "split": str(improved_row["split"]),
+        "video_id": str(improved_row["video_id"]),
+        "frame_id": int(improved_row["frame_id"]),
+        "label": int(improved_row["label"]),
+        "baseline_score": baseline_score,
+        "improved_score": improved_score,
+        "score_delta": float(improved_score - baseline_score),
+        "threshold": float(threshold),
+        "baseline_state": baseline_state,
+        "improved_state": improved_state,
+        "severity": str(focus_row.get("severity", "")),
+        **explanation,
+    }
+
+
+def _explanation_summary(
+    explanations: list[dict[str, Any]],
+    top_cells: list[str],
+) -> dict[str, Any]:
+    cell_ids = _unique_strings(top_cells)
+    component_ids: list[str] = []
+    rule_ids: list[str] = []
+    contribution_types: list[str] = []
+    for contribution in explanations:
+        cell_ids.extend(_contribution_cell_ids(contribution))
+        component_ids.append(str(contribution.get("component_id") or ""))
+        rule_ids.append(str(contribution.get("rule_id") or ""))
+        contribution_types.append(str(contribution.get("contribution_type") or ""))
+
+    top = _top_explanation(explanations)
+    unique_cell_ids = _unique_strings(cell_ids)
+    unique_component_ids = _unique_strings(component_ids)
+    unique_rule_ids = _unique_strings(rule_ids)
+    return {
+        "top_cells": _unique_strings(top_cells),
+        "cell_ids": unique_cell_ids,
+        "component_ids": unique_component_ids,
+        "rule_ids": unique_rule_ids,
+        "contribution_types": _unique_strings(contribution_types),
+        "top_cell_id": (_first_non_empty(_contribution_cell_ids(top)) if top else "") or _first_non_empty(unique_cell_ids),
+        "top_component_id": (str(top.get("component_id") or "") if top else "") or _first_non_empty(unique_component_ids),
+        "top_rule_id": (str(top.get("rule_id") or "") if top else "") or _first_non_empty(unique_rule_ids),
+        "top_contribution_type": str(top.get("contribution_type") or "") if top else "",
+        "top_contribution_score": float(top.get("contribution_score", 0.0)) if top else 0.0,
+        "top_reason": str(top.get("reason") or "") if top else "",
+    }
+
+
+def _parse_top_cells(value: str | None) -> list[str]:
+    if value is None or value == "":
+        return []
+    try:
+        parsed = json.loads(value)
+    except json.JSONDecodeError:
+        return _unique_strings(part.strip() for part in value.split(","))
+    if not isinstance(parsed, list):
+        return []
+    return _unique_strings(str(item) for item in parsed)
+
+
+def _contribution_cell_ids(contribution: dict[str, Any]) -> list[str]:
+    values = [str(contribution.get("cell_id") or "")]
+    component_cells = contribution.get("component_cells", [])
+    if isinstance(component_cells, list):
+        values.extend(str(cell) for cell in component_cells)
+    return _unique_strings(values)
+
+
+def _top_explanation(explanations: list[dict[str, Any]]) -> dict[str, Any] | None:
+    if not explanations:
+        return None
+
+    def sort_key(indexed: tuple[int, dict[str, Any]]) -> tuple[int, float, int]:
+        index, contribution = indexed
+        rank = contribution.get("explanation_rank")
+        rank_value = int(rank) if isinstance(rank, int) and rank > 0 else index + 1
+        return (rank_value, -float(contribution.get("contribution_score", 0.0)), index)
+
+    return min(enumerate(explanations), key=sort_key)[1]
+
+
+def _unique_strings(values: Any) -> list[str]:
+    unique: list[str] = []
+    for value in values:
+        text = str(value).strip()
+        if text and text.lower() != "none" and text not in unique:
+            unique.append(text)
+    return unique
+
+
+def _first_non_empty(values: list[str]) -> str:
+    return values[0] if values else ""
+
+
+def _tradeoff_summary(comparison: dict[str, Any]) -> dict[str, Any]:
+    threshold_delta = comparison["threshold_metrics"]["delta"]
+    ranking_delta = comparison["ranking_metrics"]["delta"]
+    return {
+        "precision_delta": threshold_delta.get("precision"),
+        "recall_delta": threshold_delta.get("recall"),
+        "f1_delta": threshold_delta.get("f1"),
+        "roc_auc_delta": ranking_delta.get("roc_auc"),
+        "average_precision_delta": ranking_delta.get("average_precision"),
+        "best_f1_delta": ranking_delta.get("best_f1"),
+    }
+
+
+def _group_fp_fn_records(records: list[dict[str, Any]]) -> dict[str, list[dict[str, Any]]]:
+    return {
+        "by_video": _count_record_values(records, "video_id"),
+        "by_cell": _count_record_list_values(records, "cell_ids"),
+        "by_component": _count_record_list_values(records, "component_ids"),
+        "by_rule": _count_record_list_values(records, "rule_ids"),
+        "by_contribution_type": _count_record_list_values(records, "contribution_types"),
+    }
+
+
+def _count_record_values(records: list[dict[str, Any]], field: str) -> list[dict[str, Any]]:
+    counts: dict[str, int] = {}
+    for record in records:
+        value = str(record.get(field) or "")
+        if value:
+            counts[value] = counts.get(value, 0) + 1
+    return _sorted_counts(counts)
+
+
+def _count_record_list_values(records: list[dict[str, Any]], field: str) -> list[dict[str, Any]]:
+    counts: dict[str, int] = {}
+    for record in records:
+        for value in record.get(field, []):
+            text = str(value)
+            if text:
+                counts[text] = counts.get(text, 0) + 1
+    return _sorted_counts(counts)
+
+
+def _sorted_counts(counts: dict[str, int]) -> list[dict[str, Any]]:
+    return [
+        {"value": value, "count": count}
+        for value, count in sorted(counts.items(), key=lambda item: (-item[1], item[0]))
+    ]
+
+
+def _worse_analysis_status(current: str, candidate: str) -> str:
+    order = {"pass": 0, "warning": 1, "fail": 2}
+    return candidate if order[candidate] > order[current] else current
+
+
+def _fp_fn_analysis_warnings(
+    missing_baseline: list[tuple[str, str, str, int]],
+    missing_improved: list[tuple[str, str, str, int]],
+) -> list[str]:
+    warnings: list[str] = []
+    if missing_baseline:
+        warnings.append(f"{len(missing_baseline)} labeled frame(s) exist only in improved evaluation")
+    if missing_improved:
+        warnings.append(f"{len(missing_improved)} labeled frame(s) exist only in baseline evaluation")
+    return warnings
+
+
 def _ranking_metrics(metrics: dict[str, Any]) -> dict[str, Any]:
     average_precision = metrics.get("average_precision", metrics.get("pr_auc"))
     return {
@@ -789,6 +1193,140 @@ def _write_comparison_summary(path: Path, summary: dict[str, Any]) -> None:
         lines.extend(["", "## Warnings", ""])
         lines.extend(f"- {warning}" for warning in summary["warnings"])
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def _write_fp_fn_analysis_rows(path: Path, analysis: dict[str, Any]) -> None:
+    fieldnames = [
+        "score_column",
+        "error_type",
+        "dataset",
+        "split",
+        "video_id",
+        "frame_id",
+        "label",
+        "baseline_score",
+        "improved_score",
+        "score_delta",
+        "threshold",
+        "baseline_state",
+        "improved_state",
+        "severity",
+        "top_cells",
+        "cell_ids",
+        "component_ids",
+        "rule_ids",
+        "contribution_types",
+        "top_cell_id",
+        "top_component_id",
+        "top_rule_id",
+        "top_contribution_type",
+        "top_contribution_score",
+        "top_reason",
+    ]
+    categories = [
+        "new_false_positives",
+        "resolved_false_positives",
+        "persisting_false_positives",
+        "new_false_negatives",
+        "resolved_false_negatives",
+        "persisting_false_negatives",
+    ]
+    with path.open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=fieldnames)
+        writer.writeheader()
+        for column in analysis["score_columns"].values():
+            for category in categories:
+                for record in column[category]:
+                    row = dict(record)
+                    for list_field in ("top_cells", "cell_ids", "component_ids", "rule_ids", "contribution_types"):
+                        row[list_field] = json.dumps(row.get(list_field, []), ensure_ascii=False)
+                    writer.writerow({field: row.get(field, "") for field in fieldnames})
+
+
+def _write_fp_fn_analysis_summary(path: Path, analysis: dict[str, Any]) -> None:
+    overall = analysis["overall"]
+    lines = [
+        f"# SPEC 11 FP/FN Analysis - {analysis['dataset']}",
+        "",
+        f"- Guardrail threshold: `{analysis['guardrail_threshold']}`",
+        f"- Overall status: `{overall['status']}`",
+        f"- FP analysis required: `{'yes' if overall['fp_analysis_required'] else 'no'}`",
+        f"- Precision analysis threshold: `{analysis['fp_analysis_drop_threshold']}`",
+        f"- Precision fail threshold: `{analysis['precision_drop_tolerance']}`",
+        "",
+        "## Score Summary",
+        "",
+        "| score | status | relative Precision drop | new FP | new FN | resolved FN | F1 delta | Average Precision delta |",
+        "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |",
+    ]
+    for score, column in analysis["score_columns"].items():
+        drop = column["precision_drop"]
+        counts = column["counts"]
+        tradeoff = column["tradeoff"]
+        lines.append(
+            "| "
+            + " | ".join(
+                [
+                    score,
+                    drop["status"],
+                    _md_float(drop["relative_drop"]),
+                    str(counts["new_false_positives"]),
+                    str(counts["new_false_negatives"]),
+                    str(counts["resolved_false_negatives"]),
+                    _md_float(tradeoff["f1_delta"]),
+                    _md_float(tradeoff["average_precision_delta"]),
+                ]
+            )
+            + " |"
+        )
+
+    for score, column in analysis["score_columns"].items():
+        records = column["new_false_positives"]
+        if not records and not column["precision_drop"]["fp_analysis_required"]:
+            continue
+        lines.extend(
+            [
+                "",
+                f"## New False Positives - {score}",
+                "",
+                "| video | frame | baseline score | improved score | cells | components | rules | top reason |",
+                "| --- | ---: | ---: | ---: | --- | --- | --- | --- |",
+            ]
+        )
+        for record in records[:20]:
+            lines.append(
+                "| "
+                + " | ".join(
+                    [
+                        str(record["video_id"]),
+                        str(record["frame_id"]),
+                        _md_float(record["baseline_score"]),
+                        _md_float(record["improved_score"]),
+                        _md_inline_list(record["cell_ids"]),
+                        _md_inline_list(record["component_ids"]),
+                        _md_inline_list(record["rule_ids"]),
+                        _md_escape(str(record["top_reason"])),
+                    ]
+                )
+                + " |"
+            )
+        if not records:
+            lines.append("| n/a |  |  |  |  |  |  | No new false positives. |")
+
+    if analysis["warnings"]:
+        lines.extend(["", "## Warnings", ""])
+        lines.extend(f"- {warning}" for warning in analysis["warnings"])
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def _md_inline_list(values: list[str]) -> str:
+    if not values:
+        return "n/a"
+    return ", ".join(_md_escape(str(value)) for value in values)
+
+
+def _md_escape(value: str) -> str:
+    return value.replace("|", "\\|").replace("\n", " ")
 
 
 def _md_float(value: Any) -> str:

@@ -34,3 +34,6 @@
 | agents-output/gemini_3_flash-review-executor-task-09-v1.0.html | Đã tạo | Báo cáo review executor task-09: duyệt unified explanation contributions; có 2 finding thấp về dung lượng JSON/dư thừa dữ liệu, 1 finding đã được xử lý ngay. |
 | agents-output/gemini_3_flash-executor-task-10-v1.0.html | Đã tạo | Báo cáo executor task-10: thêm evaluation comparison baseline/improved, guardrail recall/precision và CLI/options tương ứng. |
 | agents-output/gemini_3_flash-review-executor-task-10-v1.0.html | Đã tạo | Báo cáo review executor task-10: duyệt evaluation baseline/improved guardrail; 1 finding trung bình về model_dir tương đối đã được xử lý ngay. |
+| agents-output/gemini_3_flash-executor-task-11-v1.0.html | Đã tạo | Báo cáo executor task-11: thêm FP/FN analysis theo video/frame/cell/component/rule, Precision drop status và output JSON/CSV/Markdown cho comparison. |
+| agents-output/gemini_3_flash-review-executor-task-11-v1.0.html | Đã tạo | Báo cáo review executor task-11: duyệt FP/FN analysis; có 2 finding thấp về dung lượng artifact và baseline cũ thiếu explanation, không cần sửa code thêm. |
+| agents-output\gemini_3_flash-review-executor-task-11-v1.0.html | ÄÃ£ táº¡o | Review executor task-11 FP FN analysis |
