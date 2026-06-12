@@ -42,12 +42,18 @@ model:
   batch_size: 1024
   max_iter: 200
   random_state: 10
-  threshold_percentile: 99.0
+  threshold_percentile: 99.5
   threshold_floor: 1.0e-9
+  threshold:
+    strategy: "adaptive"
+    percentile: 99.5
+    sigma_k: 3.0
+    adaptive_factor: 1.2
+    min_samples_for_adaptive: 50
   dynamic_k:
     enabled: true
     min_k: 2
-    max_k: 8
+    max_k: 12
     selection_metric: "silhouette"
     sample_cap: 5000
 
