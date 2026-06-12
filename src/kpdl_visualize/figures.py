@@ -30,6 +30,10 @@ class FigureSession:
     def figure_count(self) -> int:
         return len(self.records)
 
+    @property
+    def remaining_slots(self) -> int:
+        return max(0, self.max_figures - len(self.records))
+
     def add_warning(self, message: str) -> None:
         if message:
             self.warnings.append(message)

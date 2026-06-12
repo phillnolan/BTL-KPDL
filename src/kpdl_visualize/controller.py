@@ -20,8 +20,11 @@ class VisualizationController:
     def run(self, *, show: bool = True) -> VisualizationRunResult:
         paths = self.locator.resolve()
         session = FigureSession(max_figures=self.request.max_figures)
-        for stage in self.request.selected_stages:
-            self._run_stage(stage, paths, session)
+        if self.request.is_full_mode:
+            self._run_full(paths, session)
+        else:
+            for stage in self.request.selected_stages:
+                self._run_stage(stage, paths, session)
         if show:
             session.show(block=True)
         return VisualizationRunResult(
@@ -29,6 +32,28 @@ class VisualizationController:
             figure_count=session.figure_count,
             warnings=tuple(session.warnings),
         )
+
+    def _run_full(self, paths: ArtifactPaths, session: FigureSession) -> None:
+        builders = (
+            ("preprocess", self._run_preprocess_full),
+            ("train", self._run_train_full),
+            ("rules", self._run_rules_full),
+            ("test", self._run_test_full),
+            ("evaluate", self._run_evaluate_full),
+        )
+        for stage, builder in builders:
+            if session.remaining_slots <= 0:
+                session.add_warning(f"{stage}: skipped because --max-figures={session.max_figures} was reached.")
+                continue
+            missing = _missing_full_stage_files(paths, stage)
+            if missing:
+                missing_text = ", ".join(f"{name}={path}" for name, path in missing.items())
+                session.add_warning(f"{stage}: skipped because missing artifact(s): {missing_text}")
+                continue
+            before = session.figure_count
+            builder(paths, session)
+            if session.figure_count == before:
+                session.add_warning(f"{stage}: skipped because no figure could be built.")
 
     def _run_stage(self, stage: StageName, paths: ArtifactPaths, session: FigureSession) -> None:
         missing = _missing_required_files(paths, stage)
@@ -75,6 +100,13 @@ class VisualizationController:
                 metric_label="brightness mean",
             )
 
+    def _run_preprocess_full(self, paths: ArtifactPaths, session: FigureSession) -> None:
+        stats = read_json(paths.preprocess_stats)
+        grid = read_json(paths.grid)
+        preprocess_views.add_split_stats_figure(session, dataset=paths.dataset, stats=stats)
+        if session.remaining_slots > 0:
+            preprocess_views.add_grid_overview_figure(session, dataset=paths.dataset, grid=grid)
+
     def _run_train(self, paths: ArtifactPaths, session: FigureSession) -> None:
         manifest = read_json(paths.model_manifest)
         thresholds = read_json(paths.thresholds)
@@ -84,6 +116,13 @@ class VisualizationController:
         train_views.add_model_status_figure(session, dataset=paths.dataset, manifest=manifest)
         train_views.add_calibration_summary_figure(session, dataset=paths.dataset, calibration=calibration)
 
+    def _run_train_full(self, paths: ArtifactPaths, session: FigureSession) -> None:
+        manifest = read_json(paths.model_manifest)
+        thresholds = read_json(paths.thresholds)
+        train_views.add_selected_k_figure(session, dataset=paths.dataset, manifest=manifest)
+        if session.remaining_slots > 0:
+            train_views.add_threshold_heatmap_figure(session, dataset=paths.dataset, thresholds=thresholds)
+
     def _run_rules(self, paths: ArtifactPaths, session: FigureSession) -> None:
         manifest = read_json(paths.rule_manifest)
         rules = read_json(paths.rules)
@@ -92,6 +131,10 @@ class VisualizationController:
         rules_views.add_rule_metric_scatter(session, dataset=paths.dataset, rules=rules)
         rules_views.add_token_frequency_figure(session, dataset=paths.dataset, token_stats=token_stats)
         rules_views.add_rule_summary_figure(session, dataset=paths.dataset, manifest=manifest)
+
+    def _run_rules_full(self, paths: ArtifactPaths, session: FigureSession) -> None:
+        rules = read_json(paths.rules)
+        rules_views.add_top_rules_figure(session, dataset=paths.dataset, rules=rules)
 
     def _run_test(self, paths: ArtifactPaths, session: FigureSession) -> None:
         timeline = _collect_timeline(
@@ -117,6 +160,19 @@ class VisualizationController:
         if session.figure_count < session.max_figures:
             cells = aggregate_cells(iter_cell_scores(paths.cell_scores), value_column="cell_score")
             test_views.add_cell_score_heatmap_figure(session, dataset=paths.dataset, cells=cells)
+
+    def _run_test_full(self, paths: ArtifactPaths, session: FigureSession) -> None:
+        timeline = _collect_timeline(
+            iter_frame_scores(paths.frame_scores),
+            score_column=self.request.score_column,
+            video_id=self.request.video_id,
+        )
+        test_views.add_timeline_figure(
+            session,
+            dataset=paths.dataset,
+            timeline=timeline,
+            score_column=self.request.score_column,
+        )
 
     def _run_evaluate(self, paths: ArtifactPaths, session: FigureSession) -> None:
         metrics = read_json(paths.metrics)
@@ -148,6 +204,26 @@ class VisualizationController:
         else:
             session.add_warning(f"evaluate: optional fp_fn_analysis not found: {paths.fp_fn_analysis}")
 
+    def _run_evaluate_full(self, paths: ArtifactPaths, session: FigureSession) -> None:
+        metrics = read_json(paths.metrics)
+        labeled = _collect_labeled_scores(
+            iter_frame_labels(paths.frame_labels, score_columns=(self.request.score_column,)),
+            score_column=self.request.score_column,
+        )
+        evaluate_views.add_roc_pr_figure(
+            session,
+            dataset=paths.dataset,
+            labeled_scores=labeled,
+            score_column=self.request.score_column,
+        )
+        if session.remaining_slots > 0:
+            evaluate_views.add_confusion_matrix_figure(
+                session,
+                dataset=paths.dataset,
+                metrics=metrics,
+                score_column=self.request.score_column,
+            )
+
 
 def _missing_required_files(paths: ArtifactPaths, stage: StageName) -> dict[str, Path]:
     required = _required_stage_files(paths, stage)
@@ -161,6 +237,26 @@ def _required_stage_files(paths: ArtifactPaths, stage: StageName) -> dict[str, P
     if stage == "test":
         return {name: files[name] for name in ("frame_scores", "cell_scores", "scoring_stats")}
     return files
+
+
+def _missing_full_stage_files(paths: ArtifactPaths, stage: StageName | str) -> dict[str, Path]:
+    required = _required_full_stage_files(paths, stage)
+    return {name: path for name, path in required.items() if not path.exists()}
+
+
+def _required_full_stage_files(paths: ArtifactPaths, stage: StageName | str) -> dict[str, Path]:
+    files = paths.stage_files(stage)  # type: ignore[arg-type]
+    if stage == "preprocess":
+        return {name: files[name] for name in ("preprocess_stats", "grid")}
+    if stage == "train":
+        return {name: files[name] for name in ("model_manifest", "thresholds")}
+    if stage == "rules":
+        return {name: files[name] for name in ("rules",)}
+    if stage == "test":
+        return {name: files[name] for name in ("frame_scores",)}
+    if stage == "evaluate":
+        return {name: files[name] for name in ("metrics", "frame_labels")}
+    return {}
 
 
 def _collect_timeline(

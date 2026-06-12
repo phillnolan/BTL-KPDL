@@ -70,7 +70,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     selected = "full" if request.is_full_mode else ", ".join(result.selected_stages)
     print(f"Prepared {result.figure_count} figure(s) for {selected}.")
     if result.warnings:
-        print("Warnings:")
+        print("Warnings / skipped stages:")
         for warning in result.warnings:
             print(f"- {warning}")
     return 0

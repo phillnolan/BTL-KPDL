@@ -53,6 +53,7 @@ def add_confusion_matrix_figure(
         return
     figure = result[0]
     figure.clear()
+    figure.suptitle(f"{dataset} medium/high confusion ({score_column})")
     axes_list = figure.subplots(1, len(matrices))
     if not isinstance(axes_list, np.ndarray):
         axes_list = np.array([axes_list])

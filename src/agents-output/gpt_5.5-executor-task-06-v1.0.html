@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Executor Task 06 v1.0 - Full mode và CLI UX</title>
+  <link rel="stylesheet" href="report.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Executor Task 06 v1.0 - Full mode và CLI UX</h1>
+    <p>Thực thi task-06: ghép các view thành chế độ tổng hợp, cảnh báo artifact thiếu và terminal summary.</p>
+    <div class="metadata" aria-label="Metadata">
+      <div class="meta-item"><strong>Artifact id</strong>gpt_5.5-executor-task-06-v1.0</div>
+      <div class="meta-item"><strong>Model</strong>gpt-5.5 theo quy ước artifact; thực hiện trực tiếp trong Codex local</div>
+      <div class="meta-item"><strong>Vai trò agent</strong>executor-agent</div>
+      <div class="meta-item"><strong>Trạng thái người đọc</strong>Chưa đọc</div>
+      <div class="meta-item"><strong>Nguồn đã đọc</strong>Kết quả task-01 đến task-05, PRD v1.1 phần hai kiểu trực quan hóa, Architecture v1.0 phần CLI/runtime</div>
+      <div class="meta-item"><strong>Output path</strong>agents-output/gpt_5.5-executor-task-06-v1.0.html</div>
+    </div>
+  </header>
+
+  <section class="summary">
+    <h2>Kết Quả Chính</h2>
+    <p>Hoàn tất task-06. Full mode giờ dùng bộ figure ưu tiên để phủ preprocess, train, rules, test và evaluate trong giới hạn <code>--max-figures</code>; controller skip stage còn lại bằng warning rõ khi hết slot hoặc thiếu artifact. CLI terminal summary nêu số figure chuẩn bị mở và in nhóm warning/skipped stages.</p>
+  </section>
+
+  <section class="section">
+    <h2>File Đã Chạm</h2>
+    <ul>
+      <li><code>kpdl_visualize/controller.py</code></li>
+      <li><code>kpdl_visualize/cli.py</code></li>
+      <li><code>kpdl_visualize/figures.py</code></li>
+      <li><code>kpdl_visualize/evaluate_views.py</code></li>
+      <li><code>tests/test_visualize_full_mode.py</code></li>
+      <li><code>agents-output/gpt_5.5-executor-task-06-v1.0.html</code></li>
+      <li><code>agents-output/index.md</code></li>
+    </ul>
+  </section>
+
+  <section class="section">
+    <h2>Lệnh Đã Chạy</h2>
+    <table class="compact-table">
+      <thead>
+        <tr>
+          <th>Lệnh</th>
+          <th>Kết quả</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>python -m pytest tests/test_visualize_cli.py tests/test_visualize_full_mode.py tests/test_visualize_stage_views.py tests/test_visualize_evaluate_views.py</code></td>
+          <td>Pass: 13 passed.</td>
+        </tr>
+        <tr>
+          <td><code>python -m compileall kpdl_visualize visualize.py</code></td>
+          <td>Pass.</td>
+        </tr>
+        <tr>
+          <td><code>python -c ... mode='full' ... show=False</code></td>
+          <td>Pass trên artifact thật <code>ucsd_ped2</code>; tạo đúng 8 figure ưu tiên, không warning.</td>
+        </tr>
+        <tr>
+          <td><code>python -m pytest tests/test_visualize_artifacts.py tests/test_visualize_cli.py tests/test_visualize_readers.py tests/test_visualize_aggregators.py tests/test_visualize_figures.py tests/test_visualize_stage_views.py tests/test_visualize_evaluate_views.py tests/test_visualize_full_mode.py</code></td>
+          <td>Pass: 28 passed.</td>
+        </tr>
+        <tr>
+          <td><code>python -m pytest tests/test_visualize_evaluate_views.py tests/test_visualize_full_mode.py</code></td>
+          <td>Pass: 5 passed sau chỉnh lại suptitle confusion matrix.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="section">
+    <h2>Rủi Ro Và Phần Chưa Xác Minh</h2>
+    <ul>
+      <li>Chưa chạy smoke GUI blocking bằng <code>python visualize.py --config configs/ucsd_ped2.yaml --mode full --max-figures 8</code> để tránh treo phiên tự động; controller đã smoke bằng <code>show=False</code>.</li>
+      <li>Full mode tránh đọc <code>cell_scores.csv</code> lớn; heatmap cell score vẫn có trong stage <code>test</code> riêng khi người dùng cần debug sâu.</li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>

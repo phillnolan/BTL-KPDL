@@ -15,3 +15,4 @@
 | agents-output/gpt_5.5-executor-task-03-v1.0.html | Đã tạo | Execution report task-03: thêm FigureSession, controller stage/full skeleton, nối CLI sang controller và test backend không tương tác. |
 | agents-output/gpt_5.5-executor-task-04-v1.0.html | Đã tạo | Execution report task-04: thêm debug views cho preprocess/train/rules và nối controller đọc artifact, aggregate streaming, tạo Figure theo stage. |
 | agents-output/gpt_5.5-executor-task-05-v1.0.html | Đã tạo | Execution report task-05: thêm test/evaluate views đọc frame_scores, cell_scores, metrics và frame_labels sẵn có; giữ ràng buộc không recompute ground truth. |
+| agents-output/gpt_5.5-executor-task-06-v1.0.html | Đã tạo | Execution report task-06: hoàn thiện full mode ưu tiên, warning thiếu artifact/hết max-figures và CLI terminal summary. |
