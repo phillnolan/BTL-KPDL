@@ -13,3 +13,4 @@
 | agents-output/gpt_5.5-executor-task-01-v1.0.html | Đã tạo | Execution report task-01: tạo package kpdl_visualize, wrapper visualize.py, CLI parse cơ bản, ArtifactLocator và dependency matplotlib. |
 | agents-output/gpt_5.5-executor-task-02-v1.0.html | Đã tạo | Execution report task-02: thêm streaming readers cho JSON/CSV artifact, parser JSON-in-CSV và aggregators top-N/mean/max/count không phụ thuộc Matplotlib. |
 | agents-output/gpt_5.5-executor-task-03-v1.0.html | Đã tạo | Execution report task-03: thêm FigureSession, controller stage/full skeleton, nối CLI sang controller và test backend không tương tác. |
+| agents-output/gpt_5.5-executor-task-04-v1.0.html | Đã tạo | Execution report task-04: thêm debug views cho preprocess/train/rules và nối controller đọc artifact, aggregate streaming, tạo Figure theo stage. |
