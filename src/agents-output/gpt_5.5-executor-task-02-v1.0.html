@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Executor Task 02 v1.0 - Streaming readers và aggregators</title>
+  <link rel="stylesheet" href="report.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Executor Task 02 v1.0 - Streaming readers và aggregators</h1>
+    <p>Thực thi task-02: đọc artifact pipeline bằng iterator và aggregate dữ liệu lớn không giữ toàn bộ CSV trong RAM.</p>
+    <div class="metadata" aria-label="Metadata">
+      <div class="meta-item"><strong>Artifact id</strong>gpt_5.5-executor-task-02-v1.0</div>
+      <div class="meta-item"><strong>Model</strong>gpt-5.5 theo quy ước artifact; thực hiện trực tiếp trong Codex local</div>
+      <div class="meta-item"><strong>Vai trò agent</strong>executor-agent</div>
+      <div class="meta-item"><strong>Trạng thái người đọc</strong>Chưa đọc</div>
+      <div class="meta-item"><strong>Nguồn đã đọc</strong>Task v1.0, Architecture v1.0, Review Architecture v1.0, kpdl_anomaly/evaluation.py, configs, README/tests hiện có, headers artifact output thật</div>
+      <div class="meta-item"><strong>Output path</strong>agents-output/gpt_5.5-executor-task-02-v1.0.html</div>
+    </div>
+  </header>
+
+  <section class="summary">
+    <h2>Kết Quả Chính</h2>
+    <p>Hoàn tất task-02. Đã thêm <code>kpdl_visualize/readers.py</code> với JSON reader, CSV iterator và parser an toàn cho JSON-in-CSV; thêm <code>kpdl_visualize/aggregators.py</code> với top-N, count, mean/max/count theo cell/video/label và confusion helper. Hai module này không import Matplotlib.</p>
+  </section>
+
+  <section class="section">
+    <h2>File Đã Chạm</h2>
+    <ul>
+      <li><code>kpdl_visualize/readers.py</code></li>
+      <li><code>kpdl_visualize/aggregators.py</code></li>
+      <li><code>kpdl_visualize/schema.py</code></li>
+      <li><code>tests/test_visualize_readers.py</code></li>
+      <li><code>tests/test_visualize_aggregators.py</code></li>
+      <li><code>agents-output/gpt_5.5-executor-task-02-v1.0.html</code></li>
+      <li><code>agents-output/index.md</code></li>
+    </ul>
+  </section>
+
+  <section class="section">
+    <h2>Lệnh Đã Chạy</h2>
+    <table class="compact-table">
+      <thead>
+        <tr>
+          <th>Lệnh</th>
+          <th>Kết quả</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>python -m pytest tests/test_visualize_readers.py tests/test_visualize_aggregators.py</code></td>
+          <td>Pass: 10 passed.</td>
+        </tr>
+        <tr>
+          <td><code>Select-String ... -Pattern 'matplotlib'</code></td>
+          <td>Pass, không có kết quả trong <code>readers.py</code> và <code>aggregators.py</code>.</td>
+        </tr>
+        <tr>
+          <td><code>python -m pytest tests/test_visualize_artifacts.py tests/test_visualize_cli.py tests/test_visualize_readers.py tests/test_visualize_aggregators.py</code></td>
+          <td>Pass: 16 passed.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="section">
+    <h2>Ghi Chú Kỹ Thuật</h2>
+    <ul>
+      <li>CSV readers trả iterator/yield; consumer cần exhaust hoặc đóng iterator nếu chỉ đọc một phần trên Windows.</li>
+      <li>Aggregator chỉ giữ thống kê nhỏ theo nhóm hoặc heap top-N, không chuyển CSV lớn thành list.</li>
+      <li>Confusion helper tồn tại cho dữ liệu nhỏ/test; evaluate view ở task sau vẫn ưu tiên đọc <code>metrics.json</code> theo ràng buộc không recompute metrics khi artifact đã có.</li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>

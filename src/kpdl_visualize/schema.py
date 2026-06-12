@@ -96,3 +96,33 @@ class ArtifactPaths:
                 "fp_fn_analysis": self.fp_fn_analysis,
             }
         raise ValueError(f"Unsupported stage: {stage!r}")
+
+
+@dataclass(frozen=True)
+class NumericSummary:
+    count: int
+    mean: float
+    max: float
+    min: float
+
+
+@dataclass(frozen=True)
+class CellAggregate:
+    cell_id: str
+    row: int | None
+    col: int | None
+    count: int
+    mean: float
+    max: float
+
+
+@dataclass(frozen=True)
+class ConfusionCounts:
+    threshold: float
+    tp: int
+    fp: int
+    tn: int
+    fn: int
+    precision: float
+    recall: float
+    f1: float

@@ -11,3 +11,4 @@
 | agents-output/gpt_5.5-task-v1.0.html | Đã tạo | Task từ Epic v1.0: 7 task gọn cho package kpdl_visualize, streaming readers, FigureSession, stage views, evaluate/full mode và xác minh smoke/test. |
 | agents-output/gpt_5.5-debug-pytest-temp-v1.0-r1.html | Đã tạo | Debug lỗi pytest lặp lại do thư mục temp mặc định bị khóa quyền; test mới được phục hồi bằng TemporaryDirectory trong workspace. |
 | agents-output/gpt_5.5-executor-task-01-v1.0.html | Đã tạo | Execution report task-01: tạo package kpdl_visualize, wrapper visualize.py, CLI parse cơ bản, ArtifactLocator và dependency matplotlib. |
+| agents-output/gpt_5.5-executor-task-02-v1.0.html | Đã tạo | Execution report task-02: thêm streaming readers cho JSON/CSV artifact, parser JSON-in-CSV và aggregators top-N/mean/max/count không phụ thuộc Matplotlib. |
