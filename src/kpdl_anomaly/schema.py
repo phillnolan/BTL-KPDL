@@ -67,4 +67,5 @@ FRAME_SCORE_COLUMNS = [
     "top_cells",
     "components",
     "cell_contributions",
+    "explanation_contributions",
 ]

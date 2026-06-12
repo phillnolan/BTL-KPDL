@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import csv
+import json
 import re
 from dataclasses import dataclass
 from datetime import datetime, timezone
@@ -14,6 +15,7 @@ from kpdl_preprocess.config import ConfigError, get_nested, resolve_path
 from kpdl_preprocess.utils import ensure_dir, sorted_natural, stem_to_frame_id
 
 from .config import AnomalyConfig
+from .explanations import parse_explanation_contributions
 from .io import require_files, write_json
 
 
@@ -31,6 +33,7 @@ class FrameScoreRow:
     frame_id: int
     severity: str
     top_cells: str
+    explanation_contributions: list[dict[str, Any]]
     scores: dict[str, float]
 
 
@@ -160,6 +163,7 @@ def _read_frame_scores(
             try:
                 scores = {column: float(row[column]) for column in active_score_columns}
                 frame_id = int(row["frame_id"])
+                explanations = parse_explanation_contributions(row.get("explanation_contributions", "[]"))
             except (TypeError, ValueError) as exc:
                 raise ConfigError(f"Invalid frame score row at {path}:{index}") from exc
             rows.append(
@@ -170,6 +174,7 @@ def _read_frame_scores(
                     frame_id=frame_id,
                     severity=str(row.get("severity", "")),
                     top_cells=str(row.get("top_cells", "")),
+                    explanation_contributions=explanations,
                     scores=scores,
                 )
             )
@@ -258,6 +263,7 @@ def _label_rows(
             "mask_path": label.mask_path,
             "severity": row.severity,
             "top_cells": row.top_cells,
+            "explanation_contributions": json.dumps(row.explanation_contributions, ensure_ascii=False),
         }
         for column in score_columns:
             output_row[column] = row.scores[column]
@@ -457,6 +463,7 @@ def _write_frame_labels(path: Path, rows: list[dict[str, Any]], score_columns: l
         "mask_path",
         "severity",
         "top_cells",
+        "explanation_contributions",
     ] + score_columns
     with path.open("w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=columns)

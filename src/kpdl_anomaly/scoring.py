@@ -14,6 +14,7 @@ from kpdl_preprocess.config import ConfigError
 
 from .alerts import assign_severities, build_alerts
 from .config import AnomalyConfig, CellFilteringConfig
+from .explanations import build_explanation_contributions
 from .feature_selection import row_to_vector
 from .io import output_dir, read_json, require_files, validate_feature_header, write_json
 from .rule_scoring import RuleScore, load_rule_scorer
@@ -183,6 +184,7 @@ def score_features(
                     "top_cells": json.dumps(record["top_cells"], ensure_ascii=False),
                     "components": json.dumps(record["components"], ensure_ascii=False),
                     "cell_contributions": json.dumps(record["cell_contributions"], ensure_ascii=False),
+                    "explanation_contributions": json.dumps(record["explanation_contributions"], ensure_ascii=False),
                 }
             )
 
@@ -328,6 +330,7 @@ def _frame_records(frame_groups: dict[tuple[str, str, str, int], list[dict[str, 
         component_score = max((float(component["score"]) for component in components), default=0.0)
         frame_score = component_score
         cell_contributions = _cell_contributions(top_entries)
+        explanation_contributions = build_explanation_contributions(components, cell_contributions)
         records.append(
             {
                 "dataset": dataset,
@@ -342,6 +345,7 @@ def _frame_records(frame_groups: dict[tuple[str, str, str, int], list[dict[str, 
                 "top_cells": [entry["cell_id"] for entry in top_entries],
                 "components": components,
                 "cell_contributions": cell_contributions,
+                "explanation_contributions": explanation_contributions,
             }
         )
     return records

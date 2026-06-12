@@ -47,6 +47,9 @@ class ScoringFilteringTest(unittest.TestCase):
             self.assertEqual(stats["cell_filtering"]["selected_cells_per_frame"]["max"], 2.0)
             self.assertTrue(json.loads(row["components"]))
             self.assertGreater(float(row["component_score"]), 0.0)
+            explanation_types = {entry["contribution_type"] for entry in json.loads(row["explanation_contributions"])}
+            self.assertIn("distance", explanation_types)
+            self.assertIn("component", explanation_types)
 
     def test_score_threshold_keeps_all_cells_above_threshold_even_when_over_top_k(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
@@ -66,6 +69,9 @@ class ScoringFilteringTest(unittest.TestCase):
             self.assertTrue(all(entry["component_id"] for entry in contributions))
             self.assertTrue(json.loads(row["components"]))
             self.assertGreater(float(row["component_score"]), 0.0)
+            explanation_types = {entry["contribution_type"] for entry in json.loads(row["explanation_contributions"])}
+            self.assertIn("distance", explanation_types)
+            self.assertIn("component", explanation_types)
             self.assertEqual(stats["cell_filtering"]["mode"], "score_threshold")
             self.assertEqual(stats["cell_filtering"]["selected_cells_per_frame"]["max"], 4.0)
 

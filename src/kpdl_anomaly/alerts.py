@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from .explanations import explanation_reason
+
 
 def assign_severities(
     records: list[dict[str, Any]],
@@ -90,6 +92,7 @@ def _flush_segment(
     top_entries = list(peak.get("top_entries", []))
     top_cells = [entry["cell_id"] for entry in top_entries]
     components = list(peak.get("components", []))
+    explanation_contributions = list(peak.get("explanation_contributions", []))
     reasons = _reasons(peak, severity, min_consecutive)
     alerts.append(
         {
@@ -101,6 +104,7 @@ def _flush_segment(
             "severity": severity,
             "top_cells": top_cells,
             "components": components,
+            "explanation_contributions": explanation_contributions,
             "reasons": reasons,
         }
     )
@@ -124,6 +128,15 @@ def _reasons(record: dict[str, Any], severity: str, min_consecutive: int) -> lis
         for reason in top.get("token_rule_reasons", []):
             if reason:
                 reasons.append(str(reason))
+    rule_explanations = [
+        contribution
+        for contribution in list(record.get("explanation_contributions", []))
+        if str(contribution.get("contribution_type", "")) == "rule"
+    ]
+    for contribution in rule_explanations[:3]:
+        reason = explanation_reason(contribution)
+        if reason and reason not in reasons:
+            reasons.append(reason)
     components = list(record.get("components", []))
     if components:
         top_component = components[0]

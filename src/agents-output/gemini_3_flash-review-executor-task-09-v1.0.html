@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <title>Báo cáo Rà soát Executor Task-09 v1.0</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="report.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Báo cáo Rà soát Executor Task-09 v1.0</h1>
+    <p>Rà soát độc lập kết quả hợp nhất contribution giải thích từ distance, component và rule cho hệ thống phát hiện bất thường camera.</p>
+    <div class="metadata" aria-label="Metadata">
+      <div class="meta-item"><strong>Artifact ID</strong>gemini_3_flash-review-executor-task-09-v1.0</div>
+      <div class="meta-item"><strong>Model</strong>gemini-3-flash-preview</div>
+      <div class="meta-item"><strong>Vai trò agent</strong>review-agent</div>
+      <div class="meta-item"><strong>Trạng thái người đọc</strong>Chưa đọc</div>
+      <div class="meta-item"><strong>Output path</strong>agents-output/gemini_3_flash-review-executor-task-09-v1.0.html</div>
+      <div class="meta-item"><strong>Nguồn đã đọc</strong>README.md; agents-output/index.md; .agents/references/common-agent-rules.md; agents-output/report.css; agents-output/gpt_5.5-prd-v1.1.html; agents-output/gpt_5.5-task-v1.0.html; agents-output/gemini_3_flash-executor-task-09-v1.0.html; kpdl_anomaly/explanations.py; kpdl_anomaly/scoring.py; kpdl_anomaly/alerts.py; kpdl_anomaly/evaluation.py; kpdl_anomaly/schema.py; tests/test_explanation_contract.py; tests/test_scoring_filtering.py</div>
+    </div>
+  </header>
+
+  <section class="summary">
+    <h2>Kết Quả Rà Soát</h2>
+    <p>Kết quả thực thi task-09 đạt chất lượng cao, hoàn thành đầy đủ các yêu cầu về hợp nhất dữ liệu giải thích (explanation contributions). Module <code>explanations.py</code> mới cung cấp một contract dữ liệu ổn định và có cấu trúc, giúp đồng bộ hóa thông tin giải thích từ các tầng Scoring (Distance), Spatial (Component) và Logic (Rule).</p>
+    <p>Hợp đồng dữ liệu <code>spec_9.explanation.v1</code> được triển khai nhất quán qua các file CSV, Alert JSON và Evaluation reader. Test suite mới <code>test_explanation_contract.py</code> bao phủ tốt các kịch bản tích hợp và đảm bảo tính tương thích của parser.</p>
+  </section>
+
+  <section class="section">
+    <h2>Danh Sách Finding</h2>
+
+    <div class="note finding-low">
+      <h3>1. Chi phí lưu trữ của verbose schema trong CSV (Thấp)</h3>
+      <p><strong>Vấn đề:</strong> Hàm <code>_base_contribution</code> trong <code>explanations.py</code> khởi tạo một object phẳng với khoảng 27 trường dữ liệu, trong đó nhiều trường là <code>None</code> cho mỗi entry (ví dụ: một entry loại 'distance' vẫn mang các key của 'rule' và 'component' với giá trị null). Khi serial hóa vào cột <code>explanation_contributions</code> của <code>frame_scores.csv</code>, việc này làm tăng đáng kể dung lượng file JSON lồng trong CSV.</p>
+      <p><strong>Rủi ro:</strong> Với các bộ dữ liệu lớn hoặc cấu hình giữ nhiều cell contribution, cột này có thể chiếm hàng chục KB mỗi dòng, gây áp lực lên I/O và dung lượng lưu trữ.</p>
+      <p><strong>Kiến nghị:</strong> Nếu dung lượng trở thành vấn đề ở task-12, cân nhắc lọc bỏ các trường <code>None</code> khi serial hóa. Parser hiện tại đã có logic điền mặc định nên việc bỏ các trường null sẽ không làm hỏng logic đọc.</p>
+    </div>
+
+    <div class="note finding-low">
+      <h3>2. Độ phức tạp của cấu trúc dữ liệu lồng nhau (Thấp)</h3>
+      <p><strong>Vấn đề:</strong> <code>cell_contributions</code> hiện đã mang <code>rule_contributions</code> (từ task-08), và <code>explanation_contributions</code> lại gom cả <code>cell_contributions</code> và <code>rule_contributions</code> vào một danh sách phẳng mới. Điều này tạo ra sự dư thừa dữ liệu trong file CSV.</p>
+      <p><strong>Rủi ro:</strong> Dư thừa dữ liệu làm tăng kích thước file và có thể gây nhầm lẫn cho các công cụ phân tích bên ngoài nếu không đọc đúng cột <code>explanation_contributions</code>.</p>
+      <p><strong>Kiến nghị:</strong> Trong các phiên bản schema tương lai (sau task-11), có thể cân nhắc loại bỏ cột <code>top_cells</code> và <code>cell_contributions</code> cũ để dồn toàn bộ vào <code>explanation_contributions</code> nhằm tối ưu hóa.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>Trace-ability Map</h2>
+    <table class="compact-table">
+      <thead>
+        <tr>
+          <th>Yêu cầu Contract</th>
+          <th>Trạng thái</th>
+          <th>Vị trí kiểm tra</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Schema version & type</td>
+          <td><span class="tag status low">Đạt</span></td>
+          <td><code>EXPLANATION_SCHEMA_VERSION</code> và <code>EXPLANATION_TYPES</code> trong <code>explanations.py</code>.</td>
+        </tr>
+        <tr>
+          <td>Distance contribution fields</td>
+          <td><span class="tag status low">Đạt</span></td>
+          <td><code>_distance_contribution</code> capture đủ distance, threshold, scores và nearest cluster.</td>
+        </tr>
+        <tr>
+          <td>Component contribution fields</td>
+          <td><span class="tag status low">Đạt</span></td>
+          <td><code>_component_contribution</code> capture đủ id, cells, area, status và score.</td>
+        </tr>
+        <tr>
+          <td>Rule contribution fields</td>
+          <td><span class="tag status low">Đạt</span></td>
+          <td><code>_rule_contribution</code> flatten đủ antecedent, consequent, missing và metrics.</td>
+        </tr>
+        <tr>
+          <td>Alert JSON Integration</td>
+          <td><span class="tag status low">Đạt</span></td>
+          <td><code>alerts.py</code> nhúng <code>explanation_contributions</code> của peak frame và dùng <code>explanation_reason</code> cho alert text.</td>
+        </tr>
+        <tr>
+          <td>Evaluation Reader</td>
+          <td><span class="tag status low">Đạt</span></td>
+          <td><code>evaluation.py</code> dùng <code>parse_explanation_contributions</code> để parse JSON field trong CSV.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="section">
+    <h2>Đánh giá Test Suite</h2>
+    <ul>
+      <li><strong>tests/test_explanation_contract.py:</strong> Thực hiện rất tốt việc kiểm tra hợp đồng dữ liệu giữa ba thành phần (Distance, Component, Rule). Kiểm tra được cả luồng ghi CSV và đọc lại qua Evaluation parser.</li>
+      <li><strong>tests/test_scoring_filtering.py:</strong> Đã được bổ sung assert để xác nhận <code>score_features</code> thật sự ghi dữ liệu vào các cột mới, đảm bảo tính tích hợp thực tế.</li>
+      <li><strong>Regression:</strong> Toàn bộ 39 unit test pass, xác nhận không làm hỏng các logic scoring và filtering từ các task trước.</li>
+    </ul>
+  </section>
+
+  <section class="section">
+    <h2>Kết Luận</h2>
+    <p>Task-09 đã thiết lập nền tảng quan trọng cho việc giải thích mô hình và phân tích lỗi (FP/FN analysis) ở các task sau. Executor đã xử lý tốt các finding từ task-07/08 về việc chuẩn hóa JSON lồng nhau.</p>
+    <p><strong>Trạng thái: Duyệt (Passed).</strong> Các finding thấp không chặn tiến độ và có thể được tối ưu hóa sau khi có kết quả chạy trên dataset thực tế ở task-10/11.</p>
+  </section>
+
+  <section class="note">
+    <h2>Rủi ro còn lại</h2>
+    <ul>
+      <li>Việc giải thích dựa trên JSON trong CSV yêu cầu các công cụ downstream (như script vẽ heatmap) phải tích hợp module <code>explanations.py</code> để đảm bảo tính nhất quán.</li>
+      <li>Dung lượng file CSV có thể tăng nhanh nếu dataset có số lượng frame cực lớn.</li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>

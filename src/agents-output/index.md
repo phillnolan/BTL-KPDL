@@ -30,3 +30,5 @@
 | agents-output/gemini_3_flash-review-executor-task-07-v1.0.html | Đã tạo | Báo cáo review executor task-07: duyệt connected components và frame/component scoring; có 3 finding thấp cần theo dõi ở task sau. |
 | agents-output/gemini_3_flash-executor-task-08-v1.0.html | Đã tạo | Báo cáo executor task-08: thêm weighted association rule scoring theo confidence/support/lift, rule_contributions có metric và contract output cho task-09. |
 | agents-output/gemini_3_flash-review-executor-task-08-v1.0.html | Đã tạo | Báo cáo review executor task-08: duyệt weighted association rule scoring; có 3 finding thấp cần theo dõi ở task-09/task-10. |
+| agents-output/gemini_3_flash-executor-task-09-v1.0.html | Đã tạo | Báo cáo executor task-09: thêm explanation_contributions chuẩn hóa cho distance/component/rule, alert JSON và evaluation reader. |
+| agents-output/gemini_3_flash-review-executor-task-09-v1.0.html | Đã tạo | Báo cáo review executor task-09: duyệt unified explanation contributions; có 2 finding thấp về dung lượng JSON/dư thừa dữ liệu, 1 finding đã được xử lý ngay. |
