@@ -7,7 +7,7 @@ from pathlib import Path
 from kpdl_preprocess.config import resolve_path
 
 from .config import load_anomaly_config
-from .evaluation import compare_evaluation_results, evaluate_results
+from .evaluation import LABEL_SOURCES, compare_evaluation_results, evaluate_results
 
 
 SRC_ROOT = Path(__file__).resolve().parents[1]
@@ -33,7 +33,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--label-source",
-        choices=["auto", "mask", "interval"],
+        choices=sorted(LABEL_SOURCES),
         default=None,
         help="Ground-truth source. Defaults to evaluation.label_source.",
     )

@@ -24,7 +24,7 @@ EVALUATION_COMPARISON_SCHEMA_VERSION = "spec_10.evaluation_comparison.v1"
 FP_FN_ANALYSIS_SCHEMA_VERSION = "spec_11.fp_fn_analysis.v1"
 DEFAULT_SCORE_COLUMNS = ["frame_score", "smoothed_frame_score"]
 GT_IMAGE_EXTENSIONS = {".bmp", ".png", ".jpg", ".jpeg", ".tif", ".tiff"}
-LABEL_SOURCES = {"auto", "mask", "interval"}
+LABEL_SOURCES = {"auto", "mask", "interval", "avenue_mask"}
 GUARDRAIL_THRESHOLDS = {"medium", "high"}
 
 
@@ -53,6 +53,7 @@ class GroundTruthState:
     test_root: Path
     intervals_by_video: dict[str, list[tuple[int, int]]]
     mask_maps_by_video: dict[str, dict[int, Path]]
+    avenue_label_maps_by_video: dict[str, dict[int, LabelResult]]
     warnings: list[str]
     mask_reads: int = 0
 
@@ -86,7 +87,7 @@ def evaluate_results(
     labeled_rows, label_summary = _label_rows(rows, gt_state, label_source, active_score_columns)
     valid_rows = [row for row in labeled_rows if row["label"] is not None]
     if not valid_rows:
-        raise ConfigError("No scored frames could be matched to ground truth labels")
+        raise ConfigError(_no_matched_ground_truth_message(config, gt_state))
 
     labels = [int(row["label"]) for row in valid_rows]
     metrics_by_score = {
@@ -113,6 +114,7 @@ def evaluate_results(
             "test_root": str(gt_state.test_root),
             "interval_videos": len(gt_state.intervals_by_video),
             "mask_videos_loaded": len(gt_state.mask_maps_by_video),
+            "avenue_mask_videos_loaded": len(gt_state.avenue_label_maps_by_video),
             "mask_reads": gt_state.mask_reads,
         },
         "frames": label_summary,
@@ -289,11 +291,13 @@ def _load_ground_truth_state(config: AnomalyConfig) -> GroundTruthState:
     test_root = dataset_root / str(data["test_path"])
     if not test_root.exists():
         raise ConfigError(f"Test ground truth root does not exist: {test_root}")
+    warnings: list[str] = []
     return GroundTruthState(
         test_root=test_root,
         intervals_by_video=_load_ucsd_intervals(test_root),
         mask_maps_by_video={},
-        warnings=[],
+        avenue_label_maps_by_video=_load_avenue_label_masks(config, dataset_root, test_root, warnings),
+        warnings=warnings,
     )
 
 
@@ -336,6 +340,123 @@ def _parse_matlab_intervals(expr: str) -> list[tuple[int, int]]:
             start, end = end, start
         intervals.append((start, end))
     return intervals
+
+
+def _load_avenue_label_masks(
+    config: AnomalyConfig,
+    dataset_root: Path,
+    test_root: Path,
+    warnings: list[str],
+) -> dict[str, dict[int, LabelResult]]:
+    label_root = _find_avenue_label_root(config, dataset_root, test_root)
+    if label_root is None:
+        if config.dataset.lower() == "avenue":
+            warnings.append(
+                "Avenue ground truth label masks were not found. Expected "
+                "`testing_label_mask/*_label.mat` under the dataset root or configure "
+                "`evaluation.ground_truth_path`."
+            )
+        return {}
+
+    label_files = [
+        path
+        for path in sorted_natural(label_root.glob("*_label.mat"))
+        if path.is_file() and not path.name.startswith("._")
+    ]
+    if not label_files:
+        warnings.append(f"No Avenue label .mat files found in {label_root}")
+        return {}
+
+    try:
+        import scipy.io as scipy_io
+    except ImportError as exc:
+        raise ConfigError("SciPy is required to read CUHK Avenue ground-truth .mat files") from exc
+
+    label_maps: dict[str, dict[int, LabelResult]] = {}
+    for path in label_files:
+        video_id = _avenue_video_id_from_label_path(path)
+        if video_id is None:
+            warnings.append(f"Skipped unrecognized Avenue label file name: {path}")
+            continue
+        try:
+            mat = scipy_io.loadmat(path, squeeze_me=False, struct_as_record=False)
+        except Exception as exc:  # pragma: no cover - defensive around scipy parsers.
+            warnings.append(f"Could not read Avenue label file {path}: {exc}")
+            continue
+        if "volLabel" not in mat:
+            warnings.append(f"Avenue label file is missing `volLabel`: {path}")
+            continue
+        label_maps[video_id] = _avenue_frame_label_map(mat["volLabel"], path)
+    return label_maps
+
+
+def _find_avenue_label_root(config: AnomalyConfig, dataset_root: Path, test_root: Path) -> Path | None:
+    configured = get_nested(config.raw, "evaluation", "ground_truth_path", default=None)
+    roots: list[Path] = []
+    if configured:
+        roots.append(resolve_path(str(configured), config.project_root))
+    roots.extend(
+        [
+            dataset_root,
+            test_root,
+            test_root.parent,
+            dataset_root / "ground_truth_demo",
+            dataset_root / "ground_truth_demo" / "ground_truth_demo",
+        ]
+    )
+
+    candidates: list[Path] = []
+    for root in roots:
+        candidates.append(root if root.name == "testing_label_mask" else root / "testing_label_mask")
+    for candidate in candidates:
+        if candidate.exists() and candidate.is_dir():
+            return candidate
+    return None
+
+
+def _avenue_video_id_from_label_path(path: Path) -> str | None:
+    match = re.match(r"(\d+)_label$", path.stem, flags=re.IGNORECASE)
+    if not match:
+        return None
+    return match.group(1).zfill(2)
+
+
+def _avenue_frame_label_map(vol_label: Any, mat_path: Path) -> dict[int, LabelResult]:
+    label_map: dict[int, LabelResult] = {}
+    array = np.asarray(vol_label)
+    if array.dtype == object:
+        frame_masks = array.ravel()
+        for frame_id, frame_mask in enumerate(frame_masks, start=1):
+            positive_pixels = int(np.count_nonzero(frame_mask))
+            label_map[frame_id] = LabelResult(
+                label=1 if positive_pixels > 0 else 0,
+                source="avenue_mask",
+                positive_pixels=positive_pixels,
+                mask_path=str(mat_path),
+            )
+        return label_map
+
+    frame_masks = _numeric_label_frames(array)
+    for frame_id, frame_mask in enumerate(frame_masks, start=1):
+        positive_pixels = int(np.count_nonzero(frame_mask))
+        label_map[frame_id] = LabelResult(
+            label=1 if positive_pixels > 0 else 0,
+            source="avenue_mask",
+            positive_pixels=positive_pixels,
+            mask_path=str(mat_path),
+        )
+    return label_map
+
+
+def _numeric_label_frames(array: np.ndarray) -> np.ndarray:
+    if array.ndim == 1:
+        return array
+    if array.ndim == 2 and 1 in array.shape:
+        return array.reshape(-1)
+    if array.ndim >= 3:
+        frame_axis = int(np.argmax(array.shape))
+        return np.moveaxis(array, frame_axis, 0)
+    return array.reshape(-1)
 
 
 def _label_rows(
@@ -392,6 +513,13 @@ def _label_for_frame(
     frame_id: int,
     label_source: str,
 ) -> LabelResult:
+    if label_source in {"auto", "avenue_mask"}:
+        avenue_label = _label_from_avenue_mask(gt_state, video_id, frame_id)
+        if avenue_label is not None:
+            return avenue_label
+        if label_source == "avenue_mask":
+            return LabelResult(label=None, source="missing")
+
     if label_source in {"auto", "mask"}:
         mask_label = _label_from_mask(gt_state, video_id, frame_id)
         if mask_label is not None:
@@ -405,6 +533,29 @@ def _label_for_frame(
             is_positive = any(start <= frame_id <= end for start, end in intervals)
             return LabelResult(label=1 if is_positive else 0, source="interval")
     return LabelResult(label=None, source="missing")
+
+
+def _label_from_avenue_mask(
+    gt_state: GroundTruthState,
+    video_id: str,
+    frame_id: int,
+) -> LabelResult | None:
+    for key in _video_id_lookup_keys(video_id):
+        label_map = gt_state.avenue_label_maps_by_video.get(key)
+        if label_map is not None:
+            return label_map.get(frame_id)
+    return None
+
+
+def _video_id_lookup_keys(video_id: str) -> list[str]:
+    keys = [video_id]
+    if video_id.isdigit():
+        stripped = str(int(video_id))
+        padded = video_id.zfill(2)
+        for key in (stripped, padded):
+            if key not in keys:
+                keys.append(key)
+    return keys
 
 
 def _label_from_mask(
@@ -455,6 +606,18 @@ def _mask_map_for_video(gt_state: GroundTruthState, video_id: str) -> dict[int, 
         mask_map[stem_to_frame_id(path, index)] = path
     gt_state.mask_maps_by_video[video_id] = mask_map
     return mask_map
+
+
+def _no_matched_ground_truth_message(config: AnomalyConfig, gt_state: GroundTruthState) -> str:
+    message = "No scored frames could be matched to ground truth labels"
+    if config.dataset.lower() != "avenue" or gt_state.avenue_label_maps_by_video:
+        return message
+    return (
+        f"{message}. Avenue evaluation requires official `testing_label_mask/*_label.mat` "
+        "ground-truth files. Download the CUHK Avenue Ground truth package and place "
+        "`testing_label_mask` under the Avenue dataset root, or set "
+        "`evaluation.ground_truth_path` to that directory."
+    )
 
 
 def _binary_metrics(

@@ -38,3 +38,4 @@
 | agents-output/gemini_3_flash-review-executor-task-11-v1.0.html | Đã tạo | Báo cáo review executor task-11: duyệt FP/FN analysis; có 2 finding thấp về dung lượng artifact và baseline cũ thiếu explanation, không cần sửa code thêm. |
 | agents-output/gemini_3.1_flash_lite-test-task-12-v1.0.html | Đã tạo | Báo cáo test task-12: regression 44 test, compileall, smoke train/test/evaluate synthetic cho baseline/improved/no_validation, rules.py smoke và evaluate thật ucsd_ped2 đều đạt. |
 | agents-output/gemini_3_flash-review-test-task-12-v1.0.html | Đã tạo | Báo cáo review test task-12: duyệt smoke/integration/regression; 1 finding thấp về rules.py đã được xử lý bằng smoke bổ sung, 2 finding thấp còn lại được ghi nhận. |
+| agents-output/gemini_3_flash-executor-avenue-evaluation-v1.0.html | Đã tạo | Báo cáo executor sửa lỗi evaluation Avenue: thêm loader ground truth volLabel, chạy evaluate Avenue thành công và xác minh regression. |
