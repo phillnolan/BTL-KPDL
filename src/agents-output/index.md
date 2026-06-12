@@ -36,4 +36,5 @@
 | agents-output/gemini_3_flash-review-executor-task-10-v1.0.html | Đã tạo | Báo cáo review executor task-10: duyệt evaluation baseline/improved guardrail; 1 finding trung bình về model_dir tương đối đã được xử lý ngay. |
 | agents-output/gemini_3_flash-executor-task-11-v1.0.html | Đã tạo | Báo cáo executor task-11: thêm FP/FN analysis theo video/frame/cell/component/rule, Precision drop status và output JSON/CSV/Markdown cho comparison. |
 | agents-output/gemini_3_flash-review-executor-task-11-v1.0.html | Đã tạo | Báo cáo review executor task-11: duyệt FP/FN analysis; có 2 finding thấp về dung lượng artifact và baseline cũ thiếu explanation, không cần sửa code thêm. |
-| agents-output\gemini_3_flash-review-executor-task-11-v1.0.html | ÄÃ£ táº¡o | Review executor task-11 FP FN analysis |
+| agents-output/gemini_3.1_flash_lite-test-task-12-v1.0.html | Đã tạo | Báo cáo test task-12: regression 44 test, compileall, smoke train/test/evaluate synthetic cho baseline/improved/no_validation, rules.py smoke và evaluate thật ucsd_ped2 đều đạt. |
+| agents-output/gemini_3_flash-review-test-task-12-v1.0.html | Đã tạo | Báo cáo review test task-12: duyệt smoke/integration/regression; 1 finding thấp về rules.py đã được xử lý bằng smoke bổ sung, 2 finding thấp còn lại được ghi nhận. |

@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <title>Báo Cáo Rà Soát Test Task 12 v1.0</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="report.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Báo Cáo Rà Soát Test Task 12 v1.0</h1>
+    <p>Rà soát báo cáo kiểm thử smoke/integration/regression toàn luồng cho dự án phát hiện bất thường camera.</p>
+    <div class="metadata" aria-label="Metadata">
+      <div class="meta-item"><strong>Artifact ID</strong>gemini_3_flash-review-test-task-12-v1.0</div>
+      <div class="meta-item"><strong>Model</strong>gemini-3-flash-preview</div>
+      <div class="meta-item"><strong>Vai trò agent</strong>review-agent</div>
+      <div class="meta-item"><strong>Trạng thái người đọc</strong>Chưa đọc</div>
+      <div class="meta-item"><strong>Nguồn đã đọc</strong>README.md; agents-output/index.md; agents-output/gpt_5.5-task-v1.0.html; agents-output/gemini_3.1_flash_lite-test-task-12-v1.0.html; Executor/Review Task 01-11</div>
+      <div class="meta-item"><strong>Output path</strong>agents-output/gemini_3_flash-review-test-task-12-v1.0.html</div>
+    </div>
+  </header>
+
+  <section class="summary">
+    <h2>Kết Quả Rà Soát</h2>
+    <p>Báo cáo kiểm thử <strong>task-12</strong> đã cung cấp đầy đủ bằng chứng thực nghiệm về tính ổn định và sự tuân thủ của pipeline cải tiến đối với các yêu cầu trong PRD v1.1. Việc kết hợp giữa regression suite hiện có, kiểm tra compile/import và smoke test synthetic end-to-end cho thấy quy trình triển khai từ task-01 đến task-11 đã được tích hợp thành công.</p>
+    <p>Đặc biệt đánh giá cao việc <strong>thiết lập kịch bản fail có chủ đích</strong> cho guardrail Precision trong phần smoke comparison, điều này minh chứng rõ ràng logic kiểm soát chất lượng hoạt động đúng như thiết kế. Kết quả đánh giá trên dữ liệu thật <code>ucsd_ped2</code> cũng khớp với kỳ vọng về quy mô và đặc tính dữ liệu.</p>
+    <p><strong>Trạng thái: Duyệt (Pass)</strong> kèm một số finding thấp nhằm hoàn thiện quy trình vận hành và tài liệu.</p>
+  </section>
+
+  <section class="section">
+    <h2>Findings</h2>
+    <table class="compact-table">
+      <thead>
+        <tr>
+          <th>Phân loại</th>
+          <th>Vấn đề</th>
+          <th>Chi tiết & Hệ quả</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="tag status low">Thấp</span></td>
+          <td>Gap trong Smoke Test cho script <code>rules.py</code></td>
+          <td>Mặc dù rule scoring đã được kiểm tra qua unit test ở các task trước, nhưng phần smoke synthetic của task-12 chưa chạy thử script <code>rules.py</code>. Điều này để lại một khoảng trống nhỏ về việc xác minh CLI <code>rules.py</code> có tương thích hoàn toàn với các thay đổi schema cấu hình trong task-01 hay không.</td>
+        </tr>
+        <tr>
+          <td><span class="tag status low">Thấp</span></td>
+          <td>Nhất quán Model Metadata trong Artifact</td>
+          <td>Artifact task-12 dùng prefix <code>gemini_3.1_flash_lite</code> nhưng metadata ghi "Codex local execution". Mặc dù có ghi chú "theo chỉ đạo người dùng", nhưng sự không nhất quán này có thể gây khó khăn cho các công cụ tự động quét log hoặc phân tích hiệu suất agent dựa trên model name.</td>
+        </tr>
+        <tr>
+          <td><span class="tag status low">Thấp</span></td>
+          <td>Dung lượng bộ nhớ khi chạy Comparison lớn</td>
+          <td>Trong báo cáo task-12, việc chạy comparison sinh ra <code>fp_fn_analysis.json</code> và <code>comparison.json</code> đạt kết quả tốt trên dữ liệu smoke. Tuy nhiên, rủi ro về dung lượng bộ nhớ (đã nêu ở task-11) chưa được đo lường cụ thể bằng một bài stress-test, dù đây không phải là blocker cho việc hoàn thành task-12.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="section">
+    <h2>Đánh Giá Theo Tiêu Chí Xác Minh</h2>
+    
+    <h3>1. Regression & Compile Suite</h3>
+    <p>Việc vượt qua 44/44 unit test và lệnh <code>compileall</code> xác nhận rằng các thay đổi diện rộng (thresholds, calibration, dynamic K, cell filtering, connected components, weighted rules) không gây ra lỗi cú pháp hoặc làm hỏng các chức năng cơ bản đã có. Đây là chốt chặn quan trọng nhất để bảo toàn tính toàn vẹn của mã nguồn.</p>
+
+    <h3>2. Smoke Synthetic (Baseline vs Improved)</h3>
+    <ul>
+      <li><strong>Baseline:</strong> Xác nhận Fixed K = 5 và Dynamic K disabled hoạt động ổn định.</li>
+      <li><strong>Calibration:</strong> Xác nhận logic split video (6 train / 6 calibration) hoạt động đúng, không gây rò rỉ dữ liệu.</li>
+      <li><strong>no_validation_mode:</strong> Xác nhận fallback <code>threshold_source=no_validation_default</code> được kích hoạt đúng khi thiếu dữ liệu calibration.</li>
+    </ul>
+
+    <h3>3. Guardrail & FP/FN Analysis</h3>
+    <p>Kết luận về <code>fp_fn_analysis.overall.status=fail</code> trong smoke comparison là hoàn toàn hợp lý. Với việc Precision giảm từ 1.0 xuống 0.66 (giảm ~33.3%, vượt ngưỡng tolerance 15%), hệ thống bắt buộc phải báo fail. Việc executor ghi nhận được đầy đủ lý do (top_reason, cell/rule contributions) trong bản ghi lỗi cho thấy sự hợp nhất ở task-09 đã phát huy tác dụng.</p>
+
+    <h3>4. Đánh giá trên dữ liệu thật (UCSD Ped2)</h3>
+    <p>Kết quả evaluation trên <code>ucsd_ped2</code> (1.962 frame) cho thấy pipeline mới có thể vận hành trên dữ liệu quy mô thực tế. Chỉ số ROC-AUC ~0.76 và AP ~0.94 là các con số thực tiễn, xác nhận module evaluation và các reader (mask/interval) đã sẵn sàng cho giai đoạn nghiên cứu sâu hơn.</p>
+  </section>
+
+  <section class="section">
+    <h2>Rủi Ro và Test Gap Còn Lại</h2>
+    <ul>
+      <li><strong>Hiệu năng thực tế:</strong> Như báo cáo task-12 đã trung thực ghi nhận, việc chưa chạy train/test full trên tập dữ liệu lớn là một test gap. Cần lưu ý rằng Dynamic K và Rule Mining có thể tốn nhiều tài nguyên hơn đáng kể khi số lượng cell và token tăng lên.</li>
+      <li><strong>Dòng thời gian (Temporal consistency):</strong> Smoke test tập trung vào frame-level metrics. Hiệu quả của việc "làm mượt" (smoothing) và connected components trong việc giảm FN ở các chuỗi hành vi dài cần được đánh giá định tính thêm qua heatmap hoặc video output (nếu có).</li>
+    </ul>
+  </section>
+
+  <section class="note">
+    <h2>Tuân Thủ Quy Ước</h2>
+    <ul>
+      <li><strong>HTML/CSS:</strong> Artifact tuân thủ đúng định dạng HTML5, nhúng <code>report.css</code>, không dùng style inline.</li>
+      <li><strong>UTF-8:</strong> Báo cáo không có dấu hiệu mojibake, các ký tự tiếng Việt hiển thị chính xác.</li>
+      <li><strong>Index:</strong> <code>agents-output/index.md</code> đã được cập nhật đầy đủ dòng cho <code>test-task-12</code>.</li>
+    </ul>
+  </section>
+
+  <section class="summary">
+    <h2>Kết Luận</h2>
+    <p><strong>Trạng thái: Duyệt (Pass)</strong></p>
+    <p>Báo cáo Task-12 là một artifact kết thúc giai đoạn triển khai (execution phase) rất chất lượng. Các findings ở mức thấp không yêu cầu sửa đổi mã nguồn ngay lập tức mà nên được ghi nhận như nợ kỹ thuật (technical debt) cho các đợt tối ưu hóa hiệu năng và mở rộng smoke test sau này. Dự án đã sẵn sàng để bàn giao hoặc chuyển sang giai đoạn báo cáo tổng kết.</p>
+  </section>
+</main>
+</body>
+</html>
