@@ -32,6 +32,50 @@ features:
 
 output:
   root: "outputs/preprocessed"
+  model_root: "outputs/models"
+  result_root: "outputs/results"
+
+model:
+  type: "minibatch_kmeans"
+  clusters_per_cell: 5
+  min_samples_per_cell: 50
+  batch_size: 1024
+  max_iter: 200
+  random_state: 10
+  threshold_percentile: 99.5
+  threshold_floor: 1.0e-9
+  threshold:
+    strategy: "adaptive"
+    percentile: 99.5
+    sigma_k: 3.0
+    adaptive_factor: 1.2
+    min_samples_for_adaptive: 50
+  dynamic_k:
+    enabled: true
+    min_k: 1
+    max_k: 10
+    selection_metric: "silhouette"
+    sample_cap: 5000
+
+scoring:
+  feature_columns:
+    - foreground_ratio
+    - motion_magnitude_mean
+    - motion_magnitude_std
+    - motion_density
+    - brightness_mean
+    - brightness_delta
+  cluster_weight: 0.65
+  temporal_weight: 0.20
+  rare_token_weight: 0.10
+  rule_weight: 0.05
+  top_k_cells: 5
+  cell_filtering_mode: "score_threshold"
+  cell_score_threshold: 0.5
+  smoothing_window: 5
+  alert_threshold_medium: 0.68216773
+  alert_threshold_high: 0.76761426
+  min_consecutive_alerts: 3
 
 rules:
   enabled: true
@@ -51,3 +95,9 @@ rules:
   rare_support_floor: 0.001
   rare_score_cap: 1.0
 
+evaluation:
+  output_root: "outputs/evaluation"
+  label_source: "auto"
+  score_columns:
+    - frame_score
+    - smoothed_frame_score
