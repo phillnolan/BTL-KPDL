@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Executor Task 10 v1.0</title>
+  <link rel="stylesheet" href="report.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Executor Task 10 v1.0</h1>
+    <p>Mở rộng evaluation để so sánh baseline/improved và áp dụng guardrail Precision.</p>
+    <div class="metadata" aria-label="Metadata">
+      <div class="meta-item"><strong>Artifact ID</strong>gemini_3_flash-executor-task-10-v1.0</div>
+      <div class="meta-item"><strong>Model</strong>Codex local execution theo chỉ đạo người dùng; output path giữ prefix gemini_3_flash</div>
+      <div class="meta-item"><strong>Vai trò agent</strong>executor-agent</div>
+      <div class="meta-item"><strong>Trạng thái người đọc</strong>Chưa đọc</div>
+      <div class="meta-item"><strong>Mã task</strong>task-10</div>
+      <div class="meta-item"><strong>Output path</strong>agents-output/gemini_3_flash-executor-task-10-v1.0.html</div>
+    </div>
+  </header>
+
+  <section class="summary">
+    <h2>Kết Quả Chính</h2>
+    <p>Đã thêm <code>compare_evaluation_results</code> để evaluate baseline và improved trên cùng protocol, xuất <code>comparison.json</code> và <code>comparison_summary.md</code>.</p>
+    <p>Guardrail hiện pass khi recall improved không thấp hơn baseline và precision improved đạt ít nhất <code>0.85 * precision_baseline</code> theo <code>evaluation.precision_drop_tolerance</code>.</p>
+    <p>Comparison report ghi Precision, Recall, F1, ROC-AUC, Average Precision và nguồn tham số từ <code>scoring_stats.json</code>/<code>model_manifest.json</code>, gồm <code>threshold_source</code>, <code>no_validation_mode</code> và calibration split.</p>
+  </section>
+
+  <section class="section">
+    <h2>Nguồn Đã Đọc</h2>
+    <ul>
+      <li><code>agents-output/index.md</code></li>
+      <li><code>.agents/references/common-agent-rules.md</code></li>
+      <li><code>agents-output/report.css</code></li>
+      <li><code>agents-output/gpt_5.5-task-v1.0.html</code>, vùng task-10</li>
+      <li><code>agents-output/gemini_3_flash-executor-task-03-v1.0.html</code> và <code>agents-output/gemini_3_flash-executor-task-09-v1.0.html</code></li>
+      <li><code>kpdl_anomaly/evaluation.py</code>, <code>kpdl_anomaly/evaluate_cli.py</code>, <code>evaluate.py</code></li>
+    </ul>
+  </section>
+
+  <section class="section">
+    <h2>File Đã Chạm</h2>
+    <table class="compact-table">
+      <thead>
+        <tr><th>File</th><th>Thay đổi</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>kpdl_anomaly/evaluation.py</code></td><td>Thêm comparison schema, guardrail recall/precision, F1 threshold metric, Average Precision alias, parameter source reader và markdown summary.</td></tr>
+        <tr><td><code>kpdl_anomaly/evaluate_cli.py</code></td><td>Thêm <code>--baseline-results</code>, <code>--improved-results</code>, <code>--guardrail-threshold</code>; giữ chế độ <code>--results</code> cũ.</td></tr>
+        <tr><td><code>tests/test_evaluation_guardrail.py</code></td><td>Test compare pass/fail guardrail, metric deltas, parameter sources, model_dir tương đối và CLI parser.</td></tr>
+        <tr><td><code>agents-output/prompts/boss-to-gemini_3_flash-executor-task-10-v1.0.md</code></td><td>Prompt bàn giao task-10.</td></tr>
+        <tr><td><code>agents-output/gemini_3_flash-executor-task-10-v1.0.html</code></td><td>Báo cáo executor task-10.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="section">
+    <h2>Chi Tiết Thực Thi</h2>
+    <ul>
+      <li><code>compare_evaluation_results</code> chạy <code>evaluate_results</code> riêng cho baseline và improved, sau đó so sánh các score column chung.</li>
+      <li>Guardrail dùng threshold bucket mặc định <code>medium</code>, có thể đổi sang <code>high</code> qua CLI.</li>
+      <li><code>_threshold_metrics</code> hiện ghi thêm <code>f1</code>; <code>_binary_metrics</code> ghi thêm <code>average_precision</code> cạnh <code>pr_auc</code> để giữ tương thích.</li>
+      <li><code>_parameter_sources</code> đọc <code>scoring_stats.json</code> để tìm <code>model_dir</code>, resolve theo <code>project_root</code>, sau đó đọc <code>model_manifest.json</code> để ghi nguồn threshold/calibration/default.</li>
+      <li>CLI single-result cũ vẫn gọi <code>evaluate_results</code>; chỉ khi có cả baseline/improved mới gọi comparison.</li>
+    </ul>
+  </section>
+
+  <section class="section">
+    <h2>Lệnh Đã Chạy</h2>
+    <table class="compact-table">
+      <thead>
+        <tr><th>Lệnh</th><th>Kết quả</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>python -m unittest tests.test_evaluation_guardrail -v</code></td><td>Pass: 3 test OK.</td></tr>
+        <tr><td><code>python -m py_compile kpdl_anomaly\evaluation.py kpdl_anomaly\evaluate_cli.py tests\test_evaluation_guardrail.py</code></td><td>Pass: không lỗi cú pháp.</td></tr>
+        <tr><td><code>python -m unittest discover -s tests -v</code></td><td>Pass: 42 test OK.</td></tr>
+        <tr><td><code>git diff --check</code></td><td>Pass: không có whitespace error; chỉ có cảnh báo line ending LF/CRLF ở file đã chạm.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="section">
+    <h2>Tiêu Chí Hoàn Thành</h2>
+    <table class="compact-table">
+      <thead>
+        <tr><th>Tiêu chí</th><th>Trạng thái</th><th>Bằng chứng</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Metric Recall, Precision, F1, ROC-AUC, Average Precision</td><td><span class="status low">Đạt</span></td><td>Comparison summary có threshold metrics và ranking metric deltas.</td></tr>
+        <tr><td>Guardrail pass đúng điều kiện</td><td><span class="status low">Đạt</span></td><td><code>test_compare_baseline_improved_passes_recall_and_precision_guardrail</code>.</td></tr>
+        <tr><td>Guardrail fail khi precision giảm quá mức</td><td><span class="status low">Đạt</span></td><td><code>test_compare_fails_when_precision_drops_below_guardrail</code>.</td></tr>
+        <tr><td>Ghi nguồn tham số calibration/default</td><td><span class="status low">Đạt</span></td><td>Test assert <code>threshold_source=config</code> và <code>no_validation_default</code>.</td></tr>
+        <tr><td>CLI baseline/improved</td><td><span class="status low">Đạt</span></td><td><code>test_cli_accepts_baseline_and_improved_result_arguments</code>.</td></tr>
+        <tr><td>Regression suite</td><td><span class="status low">Đạt</span></td><td>Toàn bộ 42 unit test pass.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="section">
+    <h2>Review Và Điều Chỉnh</h2>
+    <p>Review <code>gemini_3_flash-review-executor-task-10-v1.0.html</code> duyệt task với 1 finding trung bình và 2 finding thấp. Boss đã xử lý finding trung bình bằng cách resolve <code>model_dir</code> trong <code>scoring_stats.json</code> theo <code>config.project_root</code>, kèm regression test dùng đường dẫn model tương đối. Finding thấp về tên gọi Average Precision/PR-AUC được giữ vì code đã có alias tương thích; finding trình bày metadata baseline cũ được ghi nhận qua warnings khi thiếu manifest.</p>
+  </section>
+
+  <section class="warning">
+    <h2>Rủi Ro Còn Lại</h2>
+    <ul>
+      <li>Comparison hiện yêu cầu baseline/improved result dir đã được score trước; task này chưa tự chạy train/test hai preset end-to-end.</li>
+      <li>Guardrail áp dụng cho mọi score column chung và tổng thể fail nếu bất kỳ score column nào fail. Nếu chỉ muốn chọn một score chính, cấu hình <code>evaluation.score_columns</code> hoặc CLI <code>--score-columns</code> nên giới hạn rõ.</li>
+    </ul>
+  </section>
+
+  <section class="note">
+    <h2>Phần Chưa Xác Minh</h2>
+    <p>Chưa chạy trên dataset thật; đã xác minh bằng fixture evaluation có ground-truth interval và full regression suite.</p>
+  </section>
+</main>
+</body>
+</html>

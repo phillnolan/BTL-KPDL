@@ -32,3 +32,5 @@
 | agents-output/gemini_3_flash-review-executor-task-08-v1.0.html | Đã tạo | Báo cáo review executor task-08: duyệt weighted association rule scoring; có 3 finding thấp cần theo dõi ở task-09/task-10. |
 | agents-output/gemini_3_flash-executor-task-09-v1.0.html | Đã tạo | Báo cáo executor task-09: thêm explanation_contributions chuẩn hóa cho distance/component/rule, alert JSON và evaluation reader. |
 | agents-output/gemini_3_flash-review-executor-task-09-v1.0.html | Đã tạo | Báo cáo review executor task-09: duyệt unified explanation contributions; có 2 finding thấp về dung lượng JSON/dư thừa dữ liệu, 1 finding đã được xử lý ngay. |
+| agents-output/gemini_3_flash-executor-task-10-v1.0.html | Đã tạo | Báo cáo executor task-10: thêm evaluation comparison baseline/improved, guardrail recall/precision và CLI/options tương ứng. |
+| agents-output/gemini_3_flash-review-executor-task-10-v1.0.html | Đã tạo | Báo cáo review executor task-10: duyệt evaluation baseline/improved guardrail; 1 finding trung bình về model_dir tương đối đã được xử lý ngay. |

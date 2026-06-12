@@ -16,13 +16,15 @@ from kpdl_preprocess.utils import ensure_dir, sorted_natural, stem_to_frame_id
 
 from .config import AnomalyConfig
 from .explanations import parse_explanation_contributions
-from .io import require_files, write_json
+from .io import read_json, require_files, write_json
 
 
 EVALUATION_SCHEMA_VERSION = "spec_6.evaluation.v1"
+EVALUATION_COMPARISON_SCHEMA_VERSION = "spec_10.evaluation_comparison.v1"
 DEFAULT_SCORE_COLUMNS = ["frame_score", "smoothed_frame_score"]
 GT_IMAGE_EXTENSIONS = {".bmp", ".png", ".jpg", ".jpeg", ".tif", ".tiff"}
 LABEL_SOURCES = {"auto", "mask", "interval"}
+GUARDRAIL_THRESHOLDS = {"medium", "high"}
 
 
 @dataclass(frozen=True)
@@ -120,6 +122,93 @@ def evaluate_results(
     _write_frame_labels(output_path / "frame_labels.csv", labeled_rows, active_score_columns)
     write_json(output_path / "metrics.json", summary)
     _write_metrics_summary(output_path / "metrics_summary.md", summary)
+    return summary
+
+
+def compare_evaluation_results(
+    config: AnomalyConfig,
+    baseline_result_dir: str | Path,
+    improved_result_dir: str | Path,
+    output_dir: str | Path | None = None,
+    score_columns: list[str] | None = None,
+    label_source: str | None = None,
+    guardrail_threshold: str = "medium",
+) -> dict[str, Any]:
+    if guardrail_threshold not in GUARDRAIL_THRESHOLDS:
+        raise ConfigError(f"guardrail_threshold must be one of: {', '.join(sorted(GUARDRAIL_THRESHOLDS))}")
+    output_path = ensure_dir(Path(output_dir) if output_dir is not None else _default_evaluation_output_dir(config) / "comparison")
+    baseline_path = Path(baseline_result_dir)
+    improved_path = Path(improved_result_dir)
+    baseline_summary = evaluate_results(
+        config,
+        result_dir=baseline_path,
+        output_dir=output_path / "baseline",
+        score_columns=score_columns,
+        label_source=label_source,
+    )
+    improved_summary = evaluate_results(
+        config,
+        result_dir=improved_path,
+        output_dir=output_path / "improved",
+        score_columns=score_columns,
+        label_source=label_source,
+    )
+    active_score_columns = [
+        column
+        for column in baseline_summary["score_columns"]
+        if column in improved_summary["metrics"]
+    ]
+    if not active_score_columns:
+        raise ConfigError("No shared score columns found between baseline and improved evaluation")
+
+    comparisons = {
+        column: _compare_score_metrics(
+            baseline_summary["metrics"][column],
+            improved_summary["metrics"][column],
+            precision_drop_tolerance=config.evaluation.precision_drop_tolerance,
+            guardrail_threshold=guardrail_threshold,
+        )
+        for column in active_score_columns
+    }
+    baseline_sources = _parameter_sources(baseline_path, config.project_root)
+    improved_sources = _parameter_sources(improved_path, config.project_root)
+    guardrail_pass = all(bool(comparison["guardrail"]["pass"]) for comparison in comparisons.values())
+    summary = {
+        "schema_version": EVALUATION_COMPARISON_SCHEMA_VERSION,
+        "dataset": config.dataset,
+        "split": "test",
+        "compared_at": datetime.now(timezone.utc).isoformat(),
+        "output_dir": str(output_path),
+        "baseline": {
+            "preset": config.evaluation.baseline_preset,
+            "result_dir": str(baseline_path),
+            "evaluation_dir": baseline_summary["output_dir"],
+            "parameter_sources": baseline_sources,
+            "metrics": baseline_summary["metrics"],
+        },
+        "improved": {
+            "preset": config.evaluation.improved_preset,
+            "result_dir": str(improved_path),
+            "evaluation_dir": improved_summary["output_dir"],
+            "parameter_sources": improved_sources,
+            "metrics": improved_summary["metrics"],
+        },
+        "score_columns": active_score_columns,
+        "guardrail": {
+            "threshold": guardrail_threshold,
+            "precision_drop_tolerance": config.evaluation.precision_drop_tolerance,
+            "pass": guardrail_pass,
+        },
+        "comparisons": comparisons,
+        "warnings": (
+            list(baseline_summary["warnings"])
+            + list(improved_summary["warnings"])
+            + list(baseline_sources["warnings"])
+            + list(improved_sources["warnings"])
+        ),
+    }
+    write_json(output_path / "comparison.json", summary)
+    _write_comparison_summary(output_path / "comparison_summary.md", summary)
     return summary
 
 
@@ -374,6 +463,7 @@ def _binary_metrics(
         "score_max": float(np.max(y_score)),
         "roc_auc": None,
         "pr_auc": None,
+        "average_precision": None,
         "eer": None,
         "eer_threshold": None,
         "best_f1": None,
@@ -392,6 +482,7 @@ def _binary_metrics(
 
     payload["roc_auc"] = float(roc_auc_score(y_true, y_score))
     payload["pr_auc"] = float(average_precision_score(y_true, y_score))
+    payload["average_precision"] = payload["pr_auc"]
 
     fpr, tpr, roc_thresholds = roc_curve(y_true, y_score)
     fnr = 1.0 - tpr
@@ -430,6 +521,7 @@ def _threshold_metrics(y_true: np.ndarray, y_score: np.ndarray, threshold: float
     fn = int(np.sum(~y_pred & positives))
     precision = tp / (tp + fp) if tp + fp else 0.0
     recall = tp / (tp + fn) if tp + fn else 0.0
+    f1 = _f1(precision, recall)
     fpr = fp / (fp + tn) if fp + tn else 0.0
     fnr = fn / (fn + tp) if fn + tp else 0.0
     return {
@@ -440,9 +532,133 @@ def _threshold_metrics(y_true: np.ndarray, y_score: np.ndarray, threshold: float
         "fn": fn,
         "precision": float(precision),
         "recall": float(recall),
+        "f1": float(f1),
         "fpr": float(fpr),
         "fnr": float(fnr),
     }
+
+
+def _compare_score_metrics(
+    baseline: dict[str, Any],
+    improved: dict[str, Any],
+    precision_drop_tolerance: float,
+    guardrail_threshold: str,
+) -> dict[str, Any]:
+    baseline_threshold = dict(baseline.get("thresholds", {}).get(guardrail_threshold, {}))
+    improved_threshold = dict(improved.get("thresholds", {}).get(guardrail_threshold, {}))
+    baseline_precision = float(baseline_threshold.get("precision", 0.0))
+    improved_precision = float(improved_threshold.get("precision", 0.0))
+    baseline_recall = float(baseline_threshold.get("recall", 0.0))
+    improved_recall = float(improved_threshold.get("recall", 0.0))
+    baseline_ranking = _ranking_metrics(baseline)
+    improved_ranking = _ranking_metrics(improved)
+    precision_required = baseline_precision * (1.0 - float(precision_drop_tolerance))
+    recall_pass = improved_recall >= baseline_recall
+    precision_pass = improved_precision >= precision_required
+    return {
+        "threshold_metrics": {
+            "baseline": baseline_threshold,
+            "improved": improved_threshold,
+            "delta": {
+                "precision": improved_precision - baseline_precision,
+                "recall": improved_recall - baseline_recall,
+                "f1": float(improved_threshold.get("f1", 0.0)) - float(baseline_threshold.get("f1", 0.0)),
+            },
+        },
+        "ranking_metrics": {
+            "baseline": baseline_ranking,
+            "improved": improved_ranking,
+            "delta": {
+                key: _optional_delta(
+                    baseline_ranking.get(key),
+                    improved_ranking.get(key),
+                )
+                for key in ("roc_auc", "average_precision", "best_f1")
+            },
+        },
+        "guardrail": {
+            "threshold": guardrail_threshold,
+            "recall_baseline": baseline_recall,
+            "recall_improved": improved_recall,
+            "recall_pass": recall_pass,
+            "precision_baseline": baseline_precision,
+            "precision_improved": improved_precision,
+            "precision_required": precision_required,
+            "precision_drop_tolerance": float(precision_drop_tolerance),
+            "precision_pass": precision_pass,
+            "pass": recall_pass and precision_pass,
+        },
+    }
+
+
+def _ranking_metrics(metrics: dict[str, Any]) -> dict[str, Any]:
+    average_precision = metrics.get("average_precision", metrics.get("pr_auc"))
+    return {
+        "roc_auc": metrics.get("roc_auc"),
+        "average_precision": average_precision,
+        "pr_auc": metrics.get("pr_auc"),
+        "best_f1": metrics.get("best_f1"),
+        "best_f1_threshold": metrics.get("best_f1_threshold"),
+    }
+
+
+def _optional_delta(baseline: Any, improved: Any) -> float | None:
+    if baseline is None or improved is None:
+        return None
+    return float(improved) - float(baseline)
+
+
+def _f1(precision: float, recall: float) -> float:
+    denominator = precision + recall
+    if denominator <= 0.0:
+        return 0.0
+    return float(2.0 * precision * recall / denominator)
+
+
+def _parameter_sources(result_path: Path, project_root: Path) -> dict[str, Any]:
+    payload: dict[str, Any] = {
+        "result_dir": str(result_path),
+        "scoring_stats_path": None,
+        "model_dir": None,
+        "model_manifest_path": None,
+        "threshold_source": "unknown",
+        "configured_no_validation_mode": None,
+        "effective_no_validation_mode": None,
+        "calibration_split": {},
+        "dynamic_k": {},
+        "warnings": [],
+    }
+    stats_path = result_path / "scoring_stats.json"
+    if not stats_path.exists():
+        payload["warnings"].append(f"missing scoring stats: {stats_path}")
+        return payload
+
+    payload["scoring_stats_path"] = str(stats_path)
+    stats = read_json(stats_path)
+    model_dir_value = stats.get("model_dir")
+    if not model_dir_value:
+        payload["warnings"].append("scoring_stats.json does not contain model_dir")
+        return payload
+
+    model_dir = resolve_path(str(model_dir_value), project_root)
+    payload["model_dir"] = str(model_dir)
+    manifest_path = model_dir / "model_manifest.json"
+    if not manifest_path.exists():
+        payload["warnings"].append(f"missing model manifest: {manifest_path}")
+        return payload
+
+    payload["model_manifest_path"] = str(manifest_path)
+    manifest = read_json(manifest_path)
+    payload.update(
+        {
+            "threshold_source": str(manifest.get("threshold_source", "unknown")),
+            "configured_no_validation_mode": manifest.get("configured_no_validation_mode"),
+            "effective_no_validation_mode": manifest.get("effective_no_validation_mode"),
+            "calibration_split": dict(manifest.get("calibration_split", {})),
+            "dynamic_k": dict(manifest.get("dynamic_k", {})),
+        }
+    )
+    return payload
 
 
 def _finite_threshold(threshold: float, scores: np.ndarray) -> float:
@@ -496,6 +712,75 @@ def _write_metrics_summary(path: Path, summary: dict[str, Any]) -> None:
                     _md_float(metrics["eer"]),
                     _md_float(metrics["best_f1"]),
                     _md_float(metrics["eer_threshold"]),
+                ]
+            )
+            + " |"
+        )
+    if summary["warnings"]:
+        lines.extend(["", "## Warnings", ""])
+        lines.extend(f"- {warning}" for warning in summary["warnings"])
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def _write_comparison_summary(path: Path, summary: dict[str, Any]) -> None:
+    guardrail = summary["guardrail"]
+    lines = [
+        f"# SPEC 10 Evaluation Comparison - {summary['dataset']}",
+        "",
+        f"- Baseline result: `{summary['baseline']['result_dir']}`",
+        f"- Improved result: `{summary['improved']['result_dir']}`",
+        f"- Guardrail threshold: `{guardrail['threshold']}`",
+        f"- Precision drop tolerance: `{guardrail['precision_drop_tolerance']}`",
+        f"- Overall guardrail: `{'pass' if guardrail['pass'] else 'fail'}`",
+        "",
+        "## Parameter Sources",
+        "",
+        "| run | threshold source | no_validation_mode | calibration split | calibration rows |",
+        "| --- | --- | --- | --- | ---: |",
+    ]
+    for run_key in ("baseline", "improved"):
+        source = summary[run_key]["parameter_sources"]
+        calibration = dict(source.get("calibration_split", {}))
+        lines.append(
+            "| "
+            + " | ".join(
+                [
+                    run_key,
+                    str(source.get("threshold_source", "unknown")),
+                    str(source.get("effective_no_validation_mode")),
+                    str(calibration.get("split_method", "unknown")),
+                    str(calibration.get("calibration_rows_loaded", 0)),
+                ]
+            )
+            + " |"
+        )
+    lines.extend(
+        [
+            "",
+            "## Metrics",
+            "",
+            "| score | guardrail | recall baseline | recall improved | precision baseline | precision improved | precision required | F1 delta | ROC-AUC delta | Average Precision delta |",
+            "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+        ]
+    )
+    for score, comparison in summary["comparisons"].items():
+        metric_delta = comparison["threshold_metrics"]["delta"]
+        ranking_delta = comparison["ranking_metrics"]["delta"]
+        row_guardrail = comparison["guardrail"]
+        lines.append(
+            "| "
+            + " | ".join(
+                [
+                    score,
+                    "pass" if row_guardrail["pass"] else "fail",
+                    _md_float(row_guardrail["recall_baseline"]),
+                    _md_float(row_guardrail["recall_improved"]),
+                    _md_float(row_guardrail["precision_baseline"]),
+                    _md_float(row_guardrail["precision_improved"]),
+                    _md_float(row_guardrail["precision_required"]),
+                    _md_float(metric_delta["f1"]),
+                    _md_float(ranking_delta["roc_auc"]),
+                    _md_float(ranking_delta["average_precision"]),
                 ]
             )
             + " |"

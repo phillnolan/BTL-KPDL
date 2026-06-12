@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <title>Báo cáo Rà soát Executor Task 10 v1.0</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="report.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Báo cáo Rà soát Executor Task 10 v1.0</h1>
+    <p>Rà soát kết quả triển khai Evaluation baseline/improved và guardrail Precision.</p>
+    <div class="metadata" aria-label="Metadata">
+      <div class="meta-item"><strong>Artifact ID</strong>gemini_3_flash-review-executor-task-10-v1.0</div>
+      <div class="meta-item"><strong>Model</strong>gemini-3-flash-preview</div>
+      <div class="meta-item"><strong>Vai trò agent</strong>review-agent</div>
+      <div class="meta-item"><strong>Trạng thái người đọc</strong>Chưa đọc</div>
+      <div class="meta-item"><strong>Nguồn đã đọc</strong>README.md; agents-output/index.md; agents-output/gpt_5.5-task-v1.0.html; agents-output/gemini_3_flash-executor-task-10-v1.0.html; kpdl_anomaly/evaluation.py; kpdl_anomaly/evaluate_cli.py; tests/test_evaluation_guardrail.py</div>
+      <div class="meta-item"><strong>Output path</strong>agents-output/gemini_3_flash-review-executor-task-10-v1.0.html</div>
+    </div>
+  </header>
+
+  <section class="summary">
+    <h2>Tổng quan Kết quả</h2>
+    <p>Executor task-10 đã hoàn thành tốt việc mở rộng module <code>evaluation</code> để hỗ trợ so sánh song song hai kết quả (baseline và improved), tích hợp đầy đủ các metrics yêu cầu và áp dụng guardrail Precision/Recall theo đúng PRD v1.1. Hệ thống báo cáo so sánh (JSON và Markdown) cung cấp cái nhìn chi tiết về sự thay đổi hiệu năng và nguồn gốc tham số (calibration/default) của từng lượt chạy.</p>
+    <p>Kết quả đạt được: <strong>Duyệt (Pass)</strong> kèm 1 finding trung bình về tính cơ động của đường dẫn tham số và 2 finding thấp về tối ưu trình bày/hiệu năng.</p>
+  </section>
+
+  <section class="section">
+    <h2>Finding và Đánh giá</h2>
+
+    <div class="section finding-medium">
+      <h3>1. Độ phân giải model_dir trong _parameter_sources (Trung bình)</h3>
+      <p>Trong <code>kpdl_anomaly/evaluation.py</code>, hàm <code>_parameter_sources</code> đọc <code>model_dir</code> từ <code>scoring_stats.json</code> và khởi tạo <code>Path(str(model_dir_value))</code> trực tiếp. Nếu đường dẫn này là tương đối (ví dụ: <code>outputs/models/ucsd_ped2</code>), nó sẽ được giải quyết dựa trên thư mục làm việc hiện tại (CWD) thay vì dựa trên <code>project_root</code>. Điều này có thể gây lỗi "file not found" khi người dùng chạy lệnh đánh giá từ bên ngoài thư mục <code>src</code>.</p>
+      <p><strong>Khuyến nghị:</strong> Cần sử dụng <code>resolve_path(model_dir_value, project_root)</code> hoặc đảm bảo tính nhất quán của đường dẫn model trong suốt pipeline.</p>
+    </div>
+
+    <div class="section finding-low">
+      <h3>2. Tính nhất quán của Average Precision và PR-AUC (Thấp)</h3>
+      <p>Hàm <code>_binary_metrics</code> tính <code>pr_auc</code> bằng <code>average_precision_score</code> của sklearn và gán <code>average_precision = pr_auc</code>. Đây là cách làm đúng về mặt kỹ thuật cho nhãn nhị phân. Tuy nhiên, trong <code>_ranking_metrics</code>, mã nguồn có kiểm tra <code>metrics.get("average_precision", metrics.get("pr_auc"))</code>. Việc đồng bộ hóa các tên gọi này giúp báo cáo so sánh luôn có dữ liệu dù key nào được dùng, đảm bảo tính tương thích ngược tốt.</p>
+    </div>
+
+    <div class="section finding-low">
+      <h3>3. Trình bày Metadata trong Comparison Summary (Thấp)</h3>
+      <p>Báo cáo Markdown so sánh hiện liệt kê <code>calibration_split</code> bằng cách lấy <code>split_method</code> và <code>calibration_rows_loaded</code>. Đây là thông tin quan trọng để xác minh AC7 (không rò rỉ dữ liệu). Tuy nhiên, nếu một run không có manifest (ví dụ baseline cũ), nó sẽ hiển thị "unknown". Điều này đúng nhưng có thể làm người dùng bối rối nếu không có chú thích về việc baseline không bắt buộc có metadata mới theo schema SPEC 10.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>Rủi ro và Test Gap</h2>
+    <ul>
+      <li><strong>Hiệu năng trên dữ liệu thật:</strong> Executor mới chỉ xác minh qua fixture/mock trong unit test. Với dataset lớn, việc đọc hàng loạt mask Ground Truth trong <code>_label_from_mask</code> có thể gây chậm do overhead của OpenCV I/O. Rủi ro này đã được ghi nhận ở task-03 và vẫn còn tồn tại ở task-10.</li>
+      <li><strong>Guardrail đa cột điểm:</strong> Guardrail hiện áp dụng cho mọi score column chung và tổng thể sẽ <code>fail</code> nếu bất kỳ cột nào không đạt điều kiện (ví dụ <code>frame_score</code> đạt nhưng <code>smoothed_frame_score</code> giảm Precision quá 15%). Đây là thiết kế an toàn (pessimistic) nhưng nhà nghiên cứu cần lưu ý khi diễn giải kết quả "Overall guardrail".</li>
+    </ul>
+  </section>
+
+  <section class="section">
+    <h2>Đối chiếu Tiêu chí Chấp nhận (AC)</h2>
+    <table class="compact-table">
+      <thead>
+        <tr>
+          <th>Mã AC</th>
+          <th>Tiêu chí</th>
+          <th>Đánh giá của Reviewer</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>AC1</td>
+          <td>Baseline và Improved chạy được mà không sửa code.</td>
+          <td><span class="status low">Đạt</span> - CLI hỗ trợ tách biệt kết quả qua argument <code>--baseline-results</code> và <code>--improved-results</code>.</td>
+        </tr>
+        <tr>
+          <td>AC8</td>
+          <td>Guardrail Recall >= baseline và Precision >= 85% baseline.</td>
+          <td><span class="status low">Đạt</span> - Logic trong <code>_compare_score_metrics</code> khớp hoàn toàn với yêu cầu guardrail.</td>
+        </tr>
+        <tr>
+          <td>AC7</td>
+          <td>Không rò rỉ dữ liệu (không dùng test set chọn tham số).</td>
+          <td><span class="status low">Đạt</span> - Thông qua việc ghi nhận và kiểm tra <code>threshold_source</code> và <code>calibration_split</code> trong manifest.</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="note">
+    <h2>Xác minh Kỹ thuật</h2>
+    <ul>
+      <li><strong>CLI:</strong> <code>evaluate_cli.py</code> xử lý tốt việc chuyển đổi giữa chế độ đánh giá đơn và chế độ so sánh, giữ được tính tương thích ngược với <code>--results</code>.</li>
+      <li><strong>Metrics:</strong> Đầy đủ Precision, Recall, F1, ROC-AUC, Average Precision. Việc bổ sung thêm EER và Youden J hỗ trợ tốt cho việc chọn ngưỡng tối ưu sau này.</li>
+      <li><strong>Tests:</strong> <code>tests/test_evaluation_guardrail.py</code> bao phủ tốt các trường hợp pass/fail của guardrail và kiểm tra được logic đọc metadata từ manifest.</li>
+      <li><strong>UTF-8:</strong> File <code>evaluation.py</code> và các module liên quan dùng <code>encoding="utf-8"</code> cho mọi thao tác I/O, đảm bảo an toàn cho tiếng Việt trong báo cáo Markdown.</li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>
